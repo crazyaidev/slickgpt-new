@@ -8,7 +8,6 @@ import { ArrowUp, FileUp, Globe, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useStore } from "@/lib/store"
-import { cn } from "@/lib/utils"
 
 interface ChatInputProps {
   /** Returns false if the message couldn't be sent. */
@@ -50,27 +49,23 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto w-full max-w-3xl">
-      <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-3xl border-2 border-input bg-field transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/35">
         <Textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={`Ask ${currentAgent?.name || "your agent"} anything`}
-          className="min-h-[88px] max-h-[240px] resize-none border-0 bg-transparent px-5 py-4 text-[15px] shadow-none focus-visible:ring-0"
+          className="min-h-[88px] max-h-[240px] resize-none border-0 bg-transparent px-5 py-4 text-[15px] focus-visible:ring-0 md:text-[15px]"
           disabled={isLoading}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-3.5 pt-1">
           <div className="flex flex-wrap items-center gap-2">
             {hasWebSearch ? (
               <Button
                 type="button"
-                variant={webSearchEnabled ? "secondary" : "ghost"}
-                className={cn(
-                  "rounded-full px-4",
-                  webSearchEnabled &&
-                    "bg-primary/10 text-primary hover:bg-primary/15",
-                )}
+                variant={webSearchEnabled ? "sky" : "ghost"}
+                aria-pressed={webSearchEnabled}
                 onClick={() => setWebSearchEnabled((current) => !current)}
               >
                 <Globe className="h-4 w-4" />
@@ -82,7 +77,6 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
               <Button
                 type="button"
                 variant="ghost"
-                className="rounded-full px-4 text-muted-foreground"
                 disabled
               >
                 <FileUp className="h-4 w-4" />
@@ -94,13 +88,13 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
           <Button
             type="submit"
             size="icon"
-            className="h-10 w-10 rounded-full"
+            aria-label="Send"
             disabled={!input.trim() || isLoading}
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp className="size-5" strokeWidth={3} />
             )}
           </Button>
         </div>

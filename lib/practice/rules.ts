@@ -17,14 +17,18 @@ export interface Reading {
 export interface Labels extends Reading { sure: boolean }   // both readings led to the same effect
 
 // What one message does. Nobody gets warmer from a message without an answer or in the wrong tone, even if the AI says so.
+// If it's both, everybody gets cooler: in the tone tests all 21 reactions to such messages were.
 export function effect(l: Labels): Effect {
   if (!l.sure) return 'same'   // "This could go either way"
-  const off = l.answered === 'no' || l.clear === 'no' || l.clear === 'confusing' || (l.tone !== 'warm' && l.tone !== 'plain')
-  return l.feels === 'warmer' && off ? 'same' : l.feels
+  const noAnswer = l.answered === 'no' || l.clear === 'no' || l.clear === 'confusing'
+  const wrongTone = l.tone !== 'warm' && l.tone !== 'plain'
+  if (noAnswer && wrongTone) return 'cooler'
+  return l.feels === 'warmer' && (noAnswer || wrongTone) ? 'same' : l.feels
 }
 
 // Every message is read twice, at the same moment. Doubt never costs the learner anything. If one reading fails, pass the other twice.
 export function merge(a: Reading, b: Reading): Labels {
+  if (a.tone === 'blunt' && b.tone !== 'blunt') return merge(b, a)   // a rude message costs something, so both have to call it rude
   const sure = effect({ ...a, sure: true }) === effect({ ...b, sure: true })
   return { ...a, sure, serious: a.serious || b.serious, job: a.job || b.job, gaveAway: a.gaveAway && b.gaveAway, badPromise: a.badPromise && b.badPromise }
 }
@@ -54,14 +58,15 @@ export interface Chat { smallTalk?: boolean; wantsItFree?: boolean; budget: { at
 const settled = (s: State, c: Chat) => s.job || (s.gaveAway && !!c.wantsItFree)
 
 // The hunch ("What's going on with Dan?") comes when things are settled or one message is left. The next message is the last.
-// Only story chats have one. After painful news there is none: the client says something kind, and the chat ends there.
+// Only story chats have one. In a rescue the last message just comes. After painful news there is neither.
 export const timeForHunch = (s: State, c: Chat, sent: number) =>
   !s.serious && (sent >= c.budget.atMost - 1 || (sent >= c.budget.atLeast - 1 && (settled(s, c) || s.badPromise)))
 
 export type Ending = 'warm' | 'fine' | 'cool'
 export function ending(s: State, c: Chat): Ending {
   if (s.serious) return 'fine'
-  if (s.badPromise || s.blunt >= 2 || (!settled(s, c) && !c.smallTalk)) return 'cool'
+  const rude = s.blunt >= Math.min(2, c.budget.atMost)   // one rude message is forgiven, unless it's the only one
+  if (s.badPromise || rude || (!settled(s, c) && !c.smallTalk)) return 'cool'
   return settled(s, c) && s.warmth > 0 ? 'warm' : 'fine'
 }
 
@@ -82,3 +87,50 @@ export const worked = (s: State, c: Chat, hintsUsed: number) => s.job && !s.gave
 export type Opening = 'first' | Ending | 'gave'
 export const nextOpening = (last?: { ending: Ending; gaveAway: boolean }): Opening =>
   !last ? 'first' : last.ending !== 'cool' && last.gaveAway ? 'gave' : last.ending
+
+// Where a chat stands after these messages. It ends after the last one, or at once after painful news.
+export interface Standing { over: boolean; lastNext: boolean; needsHelp: boolean }
+export function standing(turns: Labels[], c: Chat): Standing {
+  const s = play(turns), sent = turns.length
+  const wasLast = sent >= c.budget.atMost || (sent > 1 && timeForHunch(play(turns.slice(0, -1)), c, sent - 1))
+  const over = sent > 0 && (s.serious || wasLast)
+  return { over, lastNext: sent > 0 && !over && timeForHunch(s, c, sent), needsHelp: !over && s.needsHelp }
+}
+
+// All chats with one client, oldest first. Two cold story chats in a row, and the client goes quiet. The first chat never counts.
+// A win-back message that doesn't end cold brings them back. If not, they write again by themselves after three days.
+const DAY = 86_400_000
+export type Relationship = 'New' | 'Getting to know you' | 'Regular' | 'Gone quiet'
+export function relationship(chats: { ending: Ending; worked: boolean; at: number; winback?: boolean }[], now: number): Relationship {
+  if (!chats.length) return 'New'
+  const story = chats.filter(c => !c.winback), [a, b] = story.slice(-2), last = chats[chats.length - 1]
+  const wonBack = last.winback && last.ending !== 'cool'
+  if (story.length > 2 && a.ending === 'cool' && b.ending === 'cool' && !wonBack && now - b.at < 3 * DAY) return 'Gone quiet'
+  return chats.filter(c => c.worked).length >= 2 ? 'Regular' : 'Getting to know you'
+}
+
+// The inbox: something unfinished, the next chat or rescue on the list (one a day), and one ping.
+// quiet: clients who went quiet. tried: the ones among them who already got their one win-back message.
+export function inbox(o: { list: { id: string; client?: string }[]; done: { id: string; day: string }[]; open?: string; quiet: string[]; tried: string[]; today: string; ping?: string }): string[] {
+  const isDone = (id: string) => o.done.some(d => d.id === id)
+  const playedToday = o.done.some(d => d.day === o.today && o.list.some(i => i.id === d.id))
+  const next = o.open || playedToday ? undefined : o.list.find(i => !isDone(i.id) && !(i.client && o.quiet.includes(i.client)))
+  const winBack = o.quiet.find(c => !o.tried.includes(c))
+  return [o.open ?? (winBack && `${winBack}-winback`), next?.id, o.ping].filter((x): x is string => !!x)
+}
+
+// My lines: ten at a time. A line is "yours" once it has worked with two clients, a week or more apart.
+export const MAX_ACTIVE = 10
+export interface Line { step: number; misses: number; dueAt: number; workedWith: string[]; firstWorkedAt: number | null; status: 'active' | 'yours' | 'parked' }
+export const newLine = (now: number): Line => ({ step: 0, misses: 0, dueAt: now + 2 * DAY, workedWith: [], firstWorkedAt: null, status: 'active' })
+export function practised(line: Line, itWorked: boolean, client: string, now: number): Line {
+  if (!itWorked) {   // it comes back soon; after four misses it quietly steps aside
+    const misses = line.misses + 1
+    return { ...line, step: 0, misses, dueAt: now + 2 * DAY, status: misses >= 4 && line.status === 'active' ? 'parked' : line.status }
+  }
+  const workedWith = line.workedWith.includes(client) ? line.workedWith : [...line.workedWith, client]
+  const firstWorkedAt = line.firstWorkedAt ?? now
+  const yours = workedWith.length >= 2 && now - firstWorkedAt >= 7 * DAY
+  const step = Math.min(line.step + 1, 3)
+  return { ...line, step, workedWith, firstWorkedAt, dueAt: now + [2, 7, 21, 60][step] * DAY, status: line.status === 'active' && yours ? 'yours' : line.status }   // a line that was put aside stays there
+}

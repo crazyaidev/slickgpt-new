@@ -1,0 +1,23 @@
+{
+  "id": "josie",
+  "name": "Josie",
+  "who": "Runs a small candle shop in Portland, US, and makes everything herself. Chatty and warm. Careful with money, more than she sounds.",
+  "writes": "Friendly and quick, one or two short sentences, with exclamation marks and now and then an emoji. Says sorry before she asks for more.",
+  "likes": "People who react like a person. A clear price or date, said in a friendly way.",
+  "tellsTheTruthTo": "Cleo, her sister. They write to each other all day.",
+  "neverSays": "Anything about your English, your country or your level. She never laughs at your words. She never calls you he, she or guy, but my web person or this one.",
+  "ifTheAiFails": { "warmer": "aww thank you!!", "same": "ok, got it!", "cooler": "oh. ok", "quote": "that's what I got back" },
+  "painfulNews": {
+    "says": ["oh no. I'm so so sorry", "please don't worry about the shop at all 💛"],
+    "flip": [["Josie", "my web person is going through something awful"], ["Cleo", "oh no. can we do anything?"], ["Josie", "I said not to worry about the shop"]],
+    "result": { "agreedOn": "nothing, and that's fine", "feelsNow": "on your side" }
+  },
+  "moods": {
+    "warm": "happy she wrote to you",
+    "fine": "fine with that",
+    "gave": "delighted. She already has the next idea",
+    "promised": "happy, until she finds out",
+    "rude": "a bit hurt",
+    "cool": "not sure what you mean"
+  }
+}

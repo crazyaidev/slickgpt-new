@@ -65,7 +65,7 @@ export function CodeForm({ purpose, email, onAccepted, onBack }: CodeFormProps) 
         <Button
           type="button"
           variant="ghost"
-          className="w-full rounded-2xl"
+          className="w-full"
           disabled={busy || accepted || wait > 0}
           onClick={() => sendAgain()}
         >

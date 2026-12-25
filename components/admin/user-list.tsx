@@ -62,24 +62,24 @@ export function UserList({ users, ownId, search, page, pages, total }: UserListP
           defaultValue={search}
           placeholder="Name or email"
           aria-label="Search by name or email"
-          className="h-12 rounded-2xl border-border/70 bg-background/60"
+          className="h-12"
         />
-        <Button type="submit" variant="outline" className="h-12 rounded-2xl px-5">
+        <Button type="submit" variant="outline" size="lg">
           <Search className="h-4 w-4" />
           Search
         </Button>
       </Form>
 
-      <p className="text-sm text-muted-foreground">{total === 1 ? "1 account" : `${total} accounts`}</p>
+      <p className="text-sm font-bold text-muted-foreground">{total === 1 ? "1 account" : `${total} accounts`}</p>
 
-      <ul className="divide-y divide-border/70 rounded-[2rem] border border-border/70 bg-card/80 empty:hidden">
+      <ul className="chunky divide-y-2 rounded-3xl bg-card empty:hidden">
         {users.map((user) => (
           <li key={user.id} className="wrap-anywhere flex flex-wrap items-center justify-between gap-4 p-5">
             <div className="min-w-0 flex-1 basis-60">
               {/* The address comes first, because everyone can choose any name, also somebody else's address. */}
-              <p className="flex flex-wrap items-center gap-2 font-medium">
+              <p className="flex flex-wrap items-center gap-2 font-extrabold">
                 {user.email}
-                {user.role === "admin" ? <Badge variant="secondary">Admin</Badge> : null}
+                {user.role === "admin" ? <Badge variant="sun">Admin</Badge> : null}
                 {isBlocked(user) ? <Badge variant="destructive">Blocked</Badge> : null}
               </p>
               <p className="text-sm text-muted-foreground">{toName(user)}</p>
@@ -115,7 +115,7 @@ const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
 )
 
 const PageLink = ({ search, page, children }: { search: string; page: number; children: string }) => (
-  <Button asChild variant="outline" className="rounded-full">
+  <Button asChild variant="outline">
     <Link href={{ pathname: "/admin/users", query: { ...(search && { search }), page } }}>{children}</Link>
   </Button>
 )
@@ -130,12 +130,12 @@ function Invite() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-2xl px-5">
+        <Button>
           <UserPlus className="h-4 w-4" />
           Invite
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-[2rem]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Invite someone</DialogTitle>
           <DialogDescription>They get an email that explains how to set a password and sign in.</DialogDescription>

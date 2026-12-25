@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Bot,
   Database,
   Globe,
   Loader2,
@@ -20,6 +19,8 @@ import { ChatHistorySidebar } from '@/components/chat/chat-history-sidebar';
 import { ChatInput } from '@/components/chat/chat-input';
 import { ChatMessage } from '@/components/chat/chat-message';
 import { SystemPromptSidebar } from '@/components/chat/system-prompt-sidebar';
+import { Tag } from '@/components/game/parts';
+import { Robot } from '@/components/game/robot';
 import { Button } from '@/components/ui/button';
 import { useSave } from '@/hooks/use-save';
 import { useToast } from '@/hooks/use-toast';
@@ -139,13 +140,11 @@ export default function ChatPage() {
 
   if (!currentAgent) {
     return (
-      <div className="fixed inset-0 overflow-hidden bg-background text-foreground">
+      <div className="board fixed inset-0 overflow-hidden text-foreground">
         <main className="flex h-full items-center justify-center overflow-y-auto px-6 py-12">
           <div className="mx-auto w-full max-w-3xl text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Sparkles className="h-7 w-7" />
-            </div>
-            <h1 className="mt-6 text-3xl font-semibold tracking-tight">
+            <Robot seed="SlickGPT" className="mx-auto size-24 motion-safe:animate-bob" />
+            <h1 className="mt-6 font-display text-3xl">
               Choose an agent to start chatting
             </h1>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -154,21 +153,21 @@ export default function ChatPage() {
             </p>
 
             {agents.length > 0 ? (
-              <div className="mt-8 grid gap-3 md:grid-cols-2">
+              <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {agents.slice(0, 6).map((agent) => (
                   <button
                     key={agent.id}
                     type="button"
                     onClick={() => setCurrentAgentId(agent.id)}
-                    className="rounded-[1.5rem] border border-border bg-card p-5 text-left transition-colors hover:bg-accent/40"
+                    className="chunky pressable flex items-center gap-4 rounded-3xl bg-card p-4 text-left hover:bg-accent"
                   >
-                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <Bot className="h-5 w-5" />
-                    </div>
-                    <p className="font-medium">{agent.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {agent.model}
-                    </p>
+                    <Robot seed={agent.id} className="size-14" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-lg">{agent.name}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {agent.model}
+                      </span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -218,13 +217,13 @@ export default function ChatPage() {
   ];
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-background text-foreground">
+    <div className="board fixed inset-0 overflow-hidden text-foreground">
       <div className="relative flex h-full min-w-0 overflow-hidden">
         {historyOpen ? (
           <button
             type="button"
             aria-label="Close chat history"
-            className="absolute inset-0 z-20 bg-black/35 md:hidden"
+            className="absolute inset-0 z-20 bg-[oklch(0.15_0.05_285/0.6)] md:hidden"
             onClick={() => setHistoryOpen(false)}
           />
         ) : null}
@@ -238,13 +237,13 @@ export default function ChatPage() {
           <ChatHistorySidebar onClose={() => setHistoryOpen(false)} />
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col bg-background">
-          <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-2 sm:gap-3 sm:px-4 md:px-6">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-18 shrink-0 items-center justify-between gap-2 border-b-2 bg-card px-2 sm:gap-3 sm:px-4 md:px-6">
             <div className="flex min-w-0 items-center gap-1 sm:gap-3">
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-9 w-9 rounded-full md:hidden"
+                className="md:hidden"
                 onClick={() => setHistoryOpen(true)}
                 aria-label="Open chat history"
               >
@@ -254,7 +253,6 @@ export default function ChatPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 rounded-full"
                 asChild
               >
                 <Link href="/agents" aria-label="Back to agents">
@@ -262,8 +260,9 @@ export default function ChatPage() {
                 </Link>
               </Button>
 
+              <Robot seed={currentAgent.id} className="hidden sm:block" />
               <div className="min-w-0">
-                <h1 className="truncate text-sm font-semibold md:text-base">
+                <h1 className="truncate font-display text-base leading-tight md:text-lg">
                   {currentAgent.name}
                 </h1>
                 <p className="truncate text-xs text-muted-foreground">
@@ -278,14 +277,14 @@ export default function ChatPage() {
               <ModelSelect
                 value={currentAgent.model}
                 onChange={handleModelChange}
-                className="h-9 w-[126px] rounded-full border-border bg-card text-xs sm:w-[150px] sm:text-sm md:w-[180px]"
+                className="h-10 w-[126px] text-xs font-bold sm:w-[150px] sm:text-sm md:w-[180px]"
               />
 
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9 rounded-full border-border bg-card"
                 onClick={() => setSystemPromptSidebarOpen(true)}
+                aria-label="Edit the instructions"
               >
                 <SlidersHorizontal className="h-4 w-4" />
               </Button>
@@ -295,21 +294,21 @@ export default function ChatPage() {
           <div className="flex-1 overflow-y-auto">
             <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 pb-6 pt-6 md:px-8">
               <div className="mb-6 flex flex-wrap gap-2">
-                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <Tag tone="sun">
+                  <Sparkles />
                   {currentAgent.model}
-                </div>
+                </Tag>
                 {currentAgent.enableWebSearch ? (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-                    <Globe className="h-3.5 w-3.5 text-primary" />
+                  <Tag tone="sky">
+                    <Globe />
                     Web search available
-                  </div>
+                  </Tag>
                 ) : null}
                 {currentAgent.knowledgeBaseId ? (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-                    <Database className="h-3.5 w-3.5 text-primary" />
+                  <Tag tone="grape">
+                    <Database />
                     Knowledge connected
-                  </div>
+                  </Tag>
                 ) : null}
               </div>
 
@@ -320,7 +319,6 @@ export default function ChatPage() {
                       This chat couldn&apos;t be loaded.
                       <Button
                         variant="outline"
-                        className="rounded-full"
                         onClick={() => setCurrentChatId(currentChat.id)}
                       >
                         <RotateCw className="h-4 w-4" />
@@ -344,6 +342,7 @@ export default function ChatPage() {
                           : message.id
                       }
                       message={message}
+                      agentId={currentAgent.id}
                       unsavedText={
                         failedEdit?.id === message.id ? failedEdit.text : undefined
                       }
@@ -356,7 +355,6 @@ export default function ChatPage() {
                       This message has no answer yet.
                       <Button
                         variant="outline"
-                        className="rounded-full"
                         onClick={() => void tryAgain(currentChat.id)}
                       >
                         <RotateCw className="h-4 w-4" />
@@ -367,13 +365,11 @@ export default function ChatPage() {
                 </div>
               ) : (
                 <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Bot className="h-7 w-7" />
-                  </div>
-                  <h2 className="mt-6 text-4xl font-semibold tracking-tight">
+                  <Robot seed={currentAgent.id} className="size-24 motion-safe:animate-bob" />
+                  <h2 className="mt-6 font-display text-3xl md:text-4xl">
                     How can {currentAgent.name} help?
                   </h2>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+                  <p className="mt-3 line-clamp-4 max-w-2xl text-sm leading-6 text-muted-foreground">
                     {currentAgent.systemPrompt}
                   </p>
 
@@ -384,10 +380,10 @@ export default function ChatPage() {
                         type="button"
                         disabled={isLoading}
                         onClick={() => void send(starter.prompt, starter.webSearch)}
-                        className="rounded-[1.5rem] border border-border bg-card p-5 text-left transition-colors hover:bg-accent/40"
+                        className="chunky pressable rounded-3xl bg-card p-5 text-left hover:bg-accent"
                       >
-                        <p className="font-medium">{starter.title}</p>
-                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        <p className="font-display text-lg leading-tight">{starter.title}</p>
+                        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                           {starter.description}
                         </p>
                       </button>
@@ -400,7 +396,7 @@ export default function ChatPage() {
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-border bg-background/95 px-4 py-4 md:px-6">
+          <div className="shrink-0 border-t-2 bg-card px-4 py-4 md:px-6">
             <ChatInput
               onSend={send}
               isLoading={isLoading || (currentChat !== undefined && !messages)}

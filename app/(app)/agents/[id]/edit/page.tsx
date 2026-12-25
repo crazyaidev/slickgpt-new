@@ -6,6 +6,8 @@ import { ArrowLeft, Save, Sparkles } from "lucide-react"
 
 import { ModelSelect } from "@/components/agents/model-select"
 import { AppShell } from "@/components/app-shell"
+import { Panel, Tag } from "@/components/game/parts"
+import { Robot } from "@/components/game/robot"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -110,9 +112,9 @@ export default function EditAgentPage() {
   if (!agent) {
     return (
       <AppShell title="Edit assistant" description="Loading assistant details...">
-        <div className="rounded-[2rem] border border-border/70 bg-card/80 p-8 backdrop-blur">
+        <Panel>
           <p className="text-sm text-muted-foreground">Loading assistant details...</p>
-        </div>
+        </Panel>
       </AppShell>
     )
   }
@@ -125,17 +127,12 @@ export default function EditAgentPage() {
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            className="rounded-2xl border-border/70 bg-background/60"
             onClick={() => router.push("/agents")}
           >
             <ArrowLeft className="h-4 w-4" />
             <span className="sr-only sm:not-sr-only">Back</span>
           </Button>
-          <Button
-            className="rounded-2xl px-5"
-            onClick={handleSave}
-            disabled={isSaving}
-          >
+          <Button onClick={handleSave} disabled={isSaving}>
             <Save className="h-4 w-4" />
             {isSaving ? "Saving..." : "Save changes"}
           </Button>
@@ -143,20 +140,23 @@ export default function EditAgentPage() {
       }
     >
       <div className="space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/80 p-6 shadow-[0_20px_80px_-52px_rgba(0,0,0,0.65)] backdrop-blur md:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                Assistant tuning
+        <Panel>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex max-w-2xl items-center gap-5">
+              <Robot seed={agent.id} className="size-20 sm:size-24" />
+              <div>
+                <Tag tone="sky">
+                  <Sparkles />
+                  Assistant tuning
+                </Tag>
+                <h2 className="mt-2 font-display text-2xl leading-tight md:text-3xl">
+                  Keep the assistant focused on one job.
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  The clearer the instructions and boundaries, the more consistent
+                  the chat experience will feel.
+                </p>
               </div>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Keep the assistant focused on one job.
-              </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
-                The clearer the instructions and boundaries, the more consistent
-                the chat experience will feel.
-              </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
@@ -171,35 +171,35 @@ export default function EditAgentPage() {
               />
             </div>
           </div>
-        </section>
+        </Panel>
 
         <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
           <div className="space-y-6">
-            <Card className="rounded-[2rem] border-border/70 bg-card/80 backdrop-blur">
-              <CardHeader className="border-b border-border/70">
+            <Card>
+              <CardHeader>
                 <CardTitle>Basics</CardTitle>
                 <CardDescription>
                   Name the assistant and choose which model powers it.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4 pt-6">
+              <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">Assistant name</p>
+                  <p className="text-sm font-extrabold">Assistant name</p>
                   <Input
                     placeholder="My AI assistant"
                     maxLength={200}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    className="h-12 rounded-2xl border-border/70 bg-background/60"
+                    className="w-full"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">OpenAI model</p>
+                  <p className="text-sm font-extrabold">OpenAI model</p>
                   <ModelSelect
                     value={model}
                     onChange={setModel}
-                    className="h-12 rounded-2xl border-border/70 bg-background/60"
+                    className="w-full"
                   />
                   <p className="text-xs text-muted-foreground">
                     {currentModel(model).hint}
@@ -208,23 +208,23 @@ export default function EditAgentPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-[2rem] border-border/70 bg-card/80 backdrop-blur">
-              <CardHeader className="border-b border-border/70">
+            <Card>
+              <CardHeader>
                 <CardTitle>Capabilities</CardTitle>
                 <CardDescription>
                   Add optional context and turn on extra tools.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4 pt-6">
+              <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">Knowledge base</p>
+                  <p className="text-sm font-extrabold">Knowledge base</p>
                   <Select
                     value={knowledgeBaseId || "none"}
                     onValueChange={(value) =>
                       setKnowledgeBaseId(value === "none" ? null : value)
                     }
                   >
-                    <SelectTrigger className="h-12 rounded-2xl border-border/70 bg-background/60">
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select a knowledge base" />
                     </SelectTrigger>
                     <SelectContent>
@@ -238,7 +238,7 @@ export default function EditAgentPage() {
                   </Select>
                 </div>
 
-                <div className="space-y-3 rounded-[1.5rem] border border-border/70 bg-background/60 p-4">
+                <div className="space-y-4 rounded-2xl border-2 bg-field p-4">
                   <ToolToggle
                     title="Enable file upload"
                     description="Prepare the assistant for attachment-aware chat workflows."
@@ -255,15 +255,15 @@ export default function EditAgentPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-[2rem] border-border/70 bg-card/80 backdrop-blur">
-              <CardHeader className="border-b border-border/70">
+            <Card>
+              <CardHeader>
                 <CardTitle>Response style</CardTitle>
                 <CardDescription>
                   Lower temperatures stay tighter. Higher temperatures explore more.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4 pt-6">
-                <div className="flex items-center justify-between text-sm font-medium">
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between text-sm font-extrabold">
                   <span>Temperature</span>
                   <span>{temperature.toFixed(1)}</span>
                 </div>
@@ -278,21 +278,21 @@ export default function EditAgentPage() {
             </Card>
           </div>
 
-          <Card className="rounded-[2rem] border-border/70 bg-card/80 backdrop-blur">
-            <CardHeader className="border-b border-border/70">
+          <Card>
+            <CardHeader>
               <CardTitle>System prompt</CardTitle>
               <CardDescription>
                 This prompt sets the assistant's voice, constraints, and default
                 behavior in chat.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent>
               <Textarea
                 value={systemPrompt}
                 onChange={(event) => setSystemPrompt(event.target.value)}
                 placeholder="You are a helpful assistant that..."
                 rows={24}
-                className="min-h-[520px] rounded-[1.5rem] border-border/70 bg-background/60 font-mono text-sm"
+                className="min-h-[520px] font-mono text-sm"
               />
             </CardContent>
           </Card>
@@ -304,11 +304,9 @@ export default function EditAgentPage() {
 
 function SummaryTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
-        {label}
-      </p>
-      <p className="mt-2 text-lg font-semibold">{value}</p>
+    <div className="rounded-2xl border-2 bg-field p-4">
+      <p className="text-xs font-bold text-muted-foreground">{label}</p>
+      <p className="mt-1 font-display text-lg leading-tight">{value}</p>
     </div>
   )
 }
@@ -327,7 +325,7 @@ function ToolToggle({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="space-y-1">
-        <p className="text-sm font-medium">{title}</p>
+        <p className="text-sm font-extrabold">{title}</p>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onCheckedChange} />

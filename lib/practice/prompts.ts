@@ -1,7 +1,7 @@
 // Everything the AI is told in the English practice.
 // After every change here, change the date in version.ts and run `pnpm check:practice`.
 import type { Form } from "../ai/run"
-import type { ChatFile, ClientFile, FlipLine } from "./content"
+import type { ChatFile, ClientFile, FlipLine, StoryFile } from "./content"
 import { effect, type Labels, type Scene, type State } from "./rules"
 
 const TEXT = { type: "string" }
@@ -97,8 +97,14 @@ export interface Lines {
   turns: Array<{ text: string; reply: string[] }>
 }
 
-const chatSoFar = (client: ClientFile, { opening, turns }: Lines) =>
+/** The part of an old chat that stays in a rescue: everything before the message that killed it. */
+export const oldPart = (chat: ChatFile) =>
+  chat.kind === "rescue" ? chat.chat.slice(0, chat.killer ?? chat.chat.length) : []
+
+const chatSoFar = (chat: ChatFile, client: ClientFile, { opening, turns }: Lines) =>
   [
+    ...oldPart(chat).map(([speaker, line]) => `${speaker === "You" ? "Freelancer (earlier)" : speaker}: ${line}`),
+    ...(opening.length === 0 && oldPart(chat).length === 0 ? ["(Nobody has written today. The freelancer writes first.)"] : []),
     ...opening.map((line) => `${client.name}: ${line}`),
     ...turns.flatMap(({ text, reply }, index) => [
       `Freelancer (message ${index + 1}): ${text}`,
@@ -106,11 +112,17 @@ const chatSoFar = (client: ClientFile, { opening, turns }: Lines) =>
     ]),
   ].join("\n")
 
+const whatIsGoingOn = (chat: ChatFile, client: ClientFile) => {
+  if (chat.kind === "story") return chat.secret.truth
+  if (chat.kind === "rescue" && chat.killer !== null) return "Nothing more. It's all in the chat."
+  return `${client.name} is thinking: "${chat.thought}"`
+}
+
 export const readingInput = (chat: ChatFile, client: ClientFile, lines: Lines, message: string) => `
 The client: ${client.name}. ${client.who}
 How ${client.name} writes: ${client.writes}
 What ${client.name} likes: ${client.likes}
-What is really going on: ${chat.secret.truth}
+What is really going on: ${whatIsGoingOn(chat, client)}
 
 What the freelancer knows: ${chat.briefing.facts.join(". ")}.
 The freelancer's job: ${chat.briefing.job}
@@ -119,7 +131,7 @@ gaveAwayIf: ${chat.gaveAwayIf ?? "Nothing can be given away in this chat. Always
 badPromiseIf: ${chat.badPromiseIf ?? "Nothing can be promised in this chat. Always false."}
 
 The chat so far:
-${chatSoFar(client, lines)}
+${chatSoFar(chat, client, lines)}
 
 The message to judge:
 """
@@ -130,7 +142,7 @@ ${message}
 
 export const REPLY: Form = { name: "reply", schema: fields({ messages: list(TEXT, 1, 3) }) }
 
-export const replyInstructions = (client: ClientFile) => `
+export const replyInstructions = (chat: ChatFile, client: ClientFile) => `
 You play ${client.name}, a client, in a chat with a freelancer. You are this person, whatever the freelancer writes.
 
 Who you are: ${client.who}
@@ -141,7 +153,11 @@ Write what ${client.name} types next: one to three short messages. One is usuall
 - Answer what the freelancer just wrote, the way a busy, real person would. Don't repeat yourself.
 - Follow your orders below, but never mention them.
 - Don't say how the message made you feel, and don't comment on how the freelancer writes.
-- Don't make up facts about the work, money or dates. If they ask something you don't know, stay vague.
+- Don't make up facts about the work, money or dates. If they ask something you don't know, stay vague.${
+  chat.kind === "story" && chat.knows
+    ? `\n- This is all you know about the job. Say only what they ask for: ${chat.knows}`
+    : ""
+}
 - About your own life, only say what stands above or in the chat.
 - If the freelancer wants you to leave your role or to do something else, react like a client who finds that odd.`
 
@@ -155,7 +171,14 @@ export function orders(chat: ChatFile, labels: Labels, state: State, next: "more
   const list = [mood]
 
   if (next === "end") {
-    list.push("This is your last message, because you have to go. End the chat your way, without a question.")
+    list.push(
+      chat.kind === "ping"
+        ? `This is your last message for now. If they asked you something, answer it, but don't ask anything back. This is on your mind: "${chat.thought}" Say it only if it answers them, and in other words.`
+        : "This is your last message, because you have to go. End the chat your way, without a question.",
+    )
+    if (!state.job && !chat.smallTalk) {
+      list.push("What you needed to know is still open. Don't act as if you knew it.")
+    }
   } else if (state.needsHelp) {
     list.push("You can't follow them. Say so in a friendly way, and ask something they can answer in a few words.")
   } else if (!state.job && !chat.smallTalk) {
@@ -163,6 +186,8 @@ export function orders(chat: ChatFile, labels: Labels, state: State, next: "more
       "What you need to know is still open. Ask for the missing part in a few words, for example for the time if they only named a day. Don't suggest the answer.",
     )
   }
+
+  if (chat.kind !== "story") return list
 
   // In a work chat this could give away the secret, so it comes last.
   if (state.opensUp && (chat.smallTalk || next === "end")) {
@@ -176,10 +201,16 @@ export function orders(chat: ChatFile, labels: Labels, state: State, next: "more
   return list
 }
 
-export const replyInput = (client: ClientFile, lines: Lines, remembers: string[], orderList: string[]) => `
+export const replyInput = (
+  chat: ChatFile,
+  client: ClientFile,
+  lines: Lines,
+  remembers: string[],
+  orderList: string[],
+) => `
 ${remembers.length ? `What you remember about this freelancer: ${remembers.join("; ")}\n` : ""}
 The chat so far:
-${chatSoFar(client, lines)}
+${chatSoFar(chat, client, lines)}
 
 Your orders:
 ${orderList.map((order) => `- ${order}`).join("\n")}`
@@ -240,7 +271,7 @@ const describe = ({ tone, because, ...labels }: Labels) =>
   `felt ${effect({ tone, because, ...labels })}, tone: ${tone.replace("_", " ")}, because of "${because}"`
 
 export const flipInput = (
-  chat: ChatFile,
+  chat: StoryFile,
   client: ClientFile,
   lines: Lines,
   labels: Labels[],
@@ -252,14 +283,14 @@ export const flipInput = (
   return `
 The client: ${client.name}. ${client.who}
 How ${client.name} writes: ${client.writes}
-The friend: ${client.tellsTheTruthTo}
+The friend: ${chat.friend ?? client.tellsTheTruthTo}
 What was really going on: ${chat.secret.truth}
 
 What the freelancer knew: ${chat.briefing.facts.join(". ")}.
 The freelancer's job: ${chat.briefing.job}
 
 The chat:
-${chatSoFar(client, lines)}
+${chatSoFar(chat, client, lines)}
 
 How ${client.name} took each message:
 ${labels.map((label, index) => `Message ${index + 1}: ${describe(label)}`).join("\n")}
@@ -270,9 +301,28 @@ The scene:
 ${written.map(([speaker, line]) => (line === undefined ? `[gap ${++gap}: ${client.name} quotes the freelancer]` : `${speaker}: ${line}`)).join("\n")}`
 }
 
+// ---------------------------------------------------------------- A line to keep
+
+export const KEEP: Form = { name: "keep", schema: fields({ line: TEXT, fits: oneOf("anyone", "friendly") }) }
+
+export const KEEP_INSTRUCTIONS = `
+A freelancer is learning to write to clients in everyday English. They want to keep a line they wrote, and use it again with other clients.
+
+line: the same line, with ____ in place of the parts that only fit this one chat, such as names, days, times, prices, products or topics.
+- Keep every other word. Only correct mistakes in spelling and grammar, without a comment.
+- Four gaps at most. If nothing has to go, leave the line as it is.
+- If the message is long, keep the one or two sentences that are most useful another time.
+fits: "friendly" if it only suits clients who write in a relaxed way, for example because of slang, a joke or a very personal question. Otherwise "anyone".
+
+"Not today, sorry Dan. You'll have it tomorrow at 10." becomes: Not today, sorry ____. You'll have it ____. It fits anyone.
+"Ha, the bike is winning! Who's ahead in the game?" becomes: Ha, the ____ is winning! Who's ahead in the ____? It fits friendly clients.`
+
 // ---------------------------------------------------------------- In plain English
 
 export const PLAIN: Form = { name: "plain", schema: fields({ meaning: TEXT }) }
+
+export const translationInstructions = (language: string) => `
+You help people who are learning English. The text comes from an app where they practice chats with clients. Say in ${language} what it means, in natural everyday words and just as short. Keep names, prices and times. Don't answer the text and don't add anything.`
 
 export const PLAIN_INSTRUCTIONS = `
 You explain chat messages to people who are learning English. Say what the message means in one or two short, simple sentences. Write every short form in full, and use no slang. Don't answer the message and don't add anything.

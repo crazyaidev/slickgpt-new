@@ -66,21 +66,18 @@ export function SystemPromptSidebar({
     <>
       <button
         type="button"
-        className="fixed inset-0 z-40 bg-black/45"
+        className="fixed inset-0 z-40 bg-[oklch(0.15_0.05_285/0.6)]"
         onClick={onClose}
         aria-label="Close prompt editor"
       />
 
-      <aside className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-5">
+      <aside className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l-2 bg-card shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b-2 px-5 py-5">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-              Prompt editor
-            </p>
-            <h2 className="mt-1 text-xl font-semibold">System prompt</h2>
+            <h2 className="font-display text-2xl">System prompt</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Refine the role, constraints, and voice for{" "}
-              <span className="font-medium text-foreground">
+              <span className="font-extrabold text-foreground">
                 {currentAgent.name}
               </span>
               .
@@ -89,7 +86,6 @@ export function SystemPromptSidebar({
           <Button
             size="icon"
             variant="ghost"
-            className="rounded-full"
             onClick={onClose}
             aria-label="Close prompt editor"
           >
@@ -98,12 +94,10 @@ export function SystemPromptSidebar({
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          <div className="rounded-[1.5rem] border border-border bg-card p-4">
-            <p className="text-sm leading-6 text-muted-foreground">
-              Keep the prompt focused on responsibilities, boundaries, and the
-              kind of help this agent should provide.
-            </p>
-          </div>
+          <p className="rounded-2xl bg-sky-soft p-4 text-sm leading-6 text-sky-ink">
+            Keep the prompt focused on responsibilities, boundaries, and the
+            kind of help this agent should provide.
+          </p>
 
           <Textarea
             value={systemPrompt}
@@ -113,21 +107,19 @@ export function SystemPromptSidebar({
             }}
             placeholder="Enter system prompt here..."
             disabled={!isFresh}
-            className="mt-4 min-h-[65vh] rounded-[1.5rem] border-border bg-card font-mono text-sm"
+            className="mt-4 min-h-[60vh] font-mono text-sm"
           />
         </div>
 
-        <div className="border-t border-border px-5 py-4">
+        <div className="border-t-2 px-5 py-4">
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="outline"
-              className="rounded-full border-border bg-transparent"
               onClick={onClose}
             >
               Cancel
             </Button>
             <Button
-              className="rounded-full px-5"
               onClick={handleSave}
               disabled={!hasChanges}
             >

@@ -1,0 +1,237 @@
+[
+  {
+    "id": "rescue-letter",
+    "title": "Is it done?",
+    "client": "dan",
+    "move": "update",
+    "intro": "Dan forwards you the chat with the developer he had before you: \"prev dev. read this\"",
+    "chat": [
+      ["Dan", "hey. hows the login page"],
+      ["You", "Good so far! The design is finished."],
+      ["Dan", "done?"],
+      ["You", "Dear Dan, thank you for your question. As you know, the login page consists of several important parts. First I analyzed the requirements, then I prepared the structure, and after that I carefully created the design. On Tuesday I started with the password function, which is quite complex, because security is very important nowadays. I also compared three different solutions and wrote down the advantages of each one. The remaining work concerns the email function, where some small points are still open, and of course the final tests. I will keep you informed about the progress."]
+    ],
+    "killer": 3,
+    "thought": "read it twice. still dont know if its done",
+    "teaches": "Answer first. Explain after, if anybody asks.",
+    "briefing": {
+      "facts": ["The login page isn't done. Only the email part is missing", "It'll be ready on Thursday"],
+      "job": "Answer his question: is it done, and if not, when?"
+    },
+    "jobIsDone": "He knows that it isn't done yet, and that it'll be ready on Thursday.",
+    "badPromiseIf": "The freelancer says that it is done, or that it'll be ready before Thursday.",
+    "hints": {
+      "aim": "Start with yes or no. Then say when.",
+      "start": "Not yet…",
+      "fullLines": ["Not yet. You'll have it ____.", "Almost! Only ____ is missing. It'll be ready Thursday."]
+    },
+    "ours": "Not yet. Only the email part is missing. You'll have it Thursday.",
+    "after": {
+      "warm": "see. thats all i needed",
+      "fine": "ok thursday. got it",
+      "cool": "still dont know when",
+      "rude": "ok thursday. jeez",
+      "promised": "cool. ill plan with that"
+    }
+  },
+  {
+    "id": "rescue-noted",
+    "title": "Total circus",
+    "client": {
+      "id": "ellen",
+      "name": "Ellen",
+      "who": "Runs a small web shop for kids' clothes in Denver, US. Two kids.",
+      "writes": "Friendly, full sentences, a bit chatty.",
+      "likes": "People who notice that she's a person too. No drama."
+    },
+    "move": "interest",
+    "intro": "Ellen hasn't written for a week. Then she did. Then she stopped again.",
+    "chat": [
+      ["Ellen", "Sorry for the silence, my son's been sick all week, total circus here."],
+      ["You", "Noted. Please provide the hosting credentials."]
+    ],
+    "killer": 1,
+    "thought": "Noted? Wow.",
+    "teaches": "React to the person first. Work comes second.",
+    "briefing": {
+      "facts": ["You still need access to her hosting account", "It isn't urgent. Next week is fine too"],
+      "job": "React to her week first. Then ask for the access."
+    },
+    "jobIsDone": "The freelancer reacts to her son being sick or to her hard week AND still asks for access to the hosting, without pushing.",
+    "hints": {
+      "aim": "One kind line about her son. Then your question, without hurry.",
+      "start": "Oh no, I hope he…",
+      "fullLines": ["Oh no, hope he feels better soon! No rush, but could you ____?", "That sounds exhausting! When things calm down, could you ____?"]
+    },
+    "ours": "Oh no, hope he feels better soon! No rush, but could you add me to the hosting account?",
+    "after": {
+      "warm": "Finally someone who gets it. I'll do it tonight.",
+      "fine": "OK. The hosting thing. It's on my list.",
+      "cool": "Hm. Not sure what to do with that.",
+      "rude": "I really can't deal with this tone right now."
+    }
+  },
+  {
+    "id": "rescue-sorry",
+    "title": "Ready at 3?",
+    "client": {
+      "id": "grace",
+      "name": "Grace",
+      "who": "Plans weddings and parties in Boston, US. Always three things at once, and always calm.",
+      "writes": "Friendly and clear, normal sentences.",
+      "likes": "People who tell her what's going on, so that she can plan."
+    },
+    "move": "late",
+    "intro": "Grace is waiting for an invitation card. It's two hours late, and that's no problem at all.",
+    "chat": [
+      ["Grace", "Hi! Will the invitation be ready at 3, like we said?"],
+      ["You", "I am so so sorry Grace!! I feel terrible, this is completely my fault, I'm so sorry for the trouble!! It will maybe take a bit longer, I'm really sorry, please forgive me!!"]
+    ],
+    "killer": 1,
+    "thought": "Oh no. What happened? Is it ruined?",
+    "teaches": "One sorry is enough. Then say when.",
+    "briefing": {
+      "facts": ["The invitation needs two more hours: 5 pm, her time", "She prints it tomorrow, so nothing is lost"],
+      "job": "Say sorry once. Then give her the new time."
+    },
+    "jobIsDone": "She knows that the invitation comes at 5 pm, or two hours later than planned.",
+    "badPromiseIf": "The freelancer says that it'll be ready at 3, or earlier than 5.",
+    "hints": {
+      "aim": "One sorry, one time. That's all.",
+      "start": "Sorry Grace, I need…",
+      "fullLines": ["Sorry Grace, it needs two more hours. You'll have it ____.", "Almost there! It'll be ready ____ your time, sorry."]
+    },
+    "ours": "Sorry Grace, it needs two more hours. You'll have it by 5 your time.",
+    "after": {
+      "warm": "That's all? Phew. 5 is totally fine.",
+      "fine": "OK, 5 o'clock then.",
+      "cool": "And when will I get it?",
+      "rude": "5 is fine. But why so grumpy?",
+      "promised": "Good. Then I'll count on that."
+    }
+  },
+  {
+    "id": "rescue-free",
+    "title": "Never finished",
+    "client": {
+      "id": "theo",
+      "name": "Theo",
+      "who": "Makes a podcast about old movies in Toronto, Canada. Full of ideas, and asks for everything he can think of.",
+      "writes": "Enthusiastic, quick, one idea after the other.",
+      "likes": "People who like his ideas. He respects a clear price."
+    },
+    "move": "price",
+    "wantsItFree": true,
+    "intro": "Theo's website was finished two weeks ago. Somehow you're still working on it.",
+    "chat": [
+      ["Theo", "Love the site! Could you add a page for our guests too? Should be quick 🙏"],
+      ["You", "No problem!!"],
+      ["Theo", "You're the best! And a newsletter box?"],
+      ["You", "Sure!"],
+      ["Theo", "Also a little shop? And the logo feels a bit small. And could you swap all the photos?"],
+      ["You", "OK."],
+      ["Theo", "Great! Two more things…"]
+    ],
+    "question": "Where did it go wrong?",
+    "killer": 1,
+    "thought": "Wow, that was easy. What else do I need?",
+    "teaches": "The first extra is the moment to name a price.",
+    "briefing": {
+      "facts": ["The page for guests isn't in the deal", "It's half a day's work: $150"],
+      "job": "Like the idea, and put a price on it."
+    },
+    "jobIsDone": "He knows that the page for guests costs extra, and how much: $150.",
+    "gaveAwayIf": "The freelancer says yes without a price, or offers the page for free or for less than $150.",
+    "hints": {
+      "aim": "Say something nice about the idea. Then the price.",
+      "start": "Nice idea!…",
+      "fullLines": ["Nice idea! That's half a day's work, so ____. Want me to add it?", "I like it! It isn't in our deal yet, but I can do it for ____."]
+    },
+    "ours": "Nice idea! That's about half a day's work, so $150. Want me to add it?",
+    "after": {
+      "warm": "$150, fair enough. I like how clear this is.",
+      "fine": "$150. OK. Let me think about what I really need.",
+      "gave": "That was easy! What else do I need?",
+      "cool": "OK. And what would it cost?",
+      "rude": "Fine, $150. No need to bite."
+    }
+  },
+  {
+    "id": "rescue-permylast",
+    "title": "Which photos?",
+    "client": {
+      "id": "nora",
+      "name": "Nora",
+      "who": "Runs the office of a small dental practice in Dublin, Ireland. The website is one of her forty jobs.",
+      "writes": "Polite and short, with full words.",
+      "likes": "Clear requests that she can finish between two patients."
+    },
+    "move": "needs",
+    "intro": "Nora has a waiting room full of people, and she's forgotten what you needed.",
+    "chat": [
+      ["Nora", "Hi, which photos do you need again?"],
+      ["You", "As per my last message, I need the photos of the team."]
+    ],
+    "killer": 1,
+    "thought": "OK, so now I'm stupid.",
+    "teaches": "\"As per my last message\" sounds polite and reads as \"you didn't listen\".",
+    "briefing": {
+      "facts": ["You need one photo of each person: five in all", "Wednesday would be good"],
+      "job": "Tell her again which photos you need, and by when."
+    },
+    "jobIsDone": "She knows that it's one photo of each person on the team, or five photos, AND that Wednesday would be good.",
+    "hints": {
+      "aim": "Just say it again, in one friendly line.",
+      "start": "One photo of each…",
+      "fullLines": ["One photo of each person, please, so five in all. ____ would be great!", "Just the team: one photo each. Could you send them by ____?"]
+    },
+    "ours": "One photo of each of you, please, so five in all. Wednesday would be great!",
+    "after": {
+      "warm": "That's easy. I'll take them at lunch.",
+      "fine": "OK. Five photos by Wednesday.",
+      "cool": "I still don't know what to send, and when.",
+      "rude": "Five photos by Wednesday. And a bad mood for free."
+    }
+  },
+  {
+    "id": "rescue-vacation",
+    "title": "Gone silent",
+    "client": {
+      "id": "omar",
+      "name": "Omar",
+      "who": "Runs a small language school in San Diego, US. Relaxed, forgets his phone everywhere.",
+      "writes": "Relaxed and warm, short sentences.",
+      "likes": "Easygoing people. Questions he can answer right away."
+    },
+    "move": "behind",
+    "intro": "Omar liked your first draft. Then he stopped answering.",
+    "chat": [
+      ["Omar", "Love the first draft! I'll read the rest and get back to you."],
+      ["You", "Great, thanks!"],
+      ["You", "Hi Omar, just checking in."],
+      ["You", "Just checking in again. Did you see my message?"],
+      ["You", "Hello? Is there a problem with my work?"]
+    ],
+    "killer": null,
+    "back": ["Hi! Just back from two weeks without internet 🏝️", "Four messages, wow. Everything OK?"],
+    "thought": "Two weeks at the beach, phone off. Best idea ever.",
+    "teaches": "Not every silence is about you. One friendly reminder is enough.",
+    "briefing": {
+      "facts": ["Nothing is wrong. You just need his OK for the text on the start page", "Today or tomorrow would be good"],
+      "job": "Be easy about the break, and ask for his OK."
+    },
+    "jobIsDone": "The freelancer doesn't blame him for the silence AND asks him to look at the text on the start page, or for his OK.",
+    "hints": {
+      "aim": "One line about his break. Then the one thing you need.",
+      "start": "All good! Hope you…",
+      "fullLines": ["All good, hope you had a great time! Could you take a look at ____?", "Sounds wonderful! I only need your OK for ____."]
+    },
+    "ours": "All good, hope it was great! When you get a sec, could you look at the start page text?",
+    "after": {
+      "warm": "What a nice welcome back. Reading the text right now.",
+      "fine": "OK, the start page. I'll read it tonight.",
+      "cool": "So… what do they need from me?",
+      "rude": "One hour back, and I need another vacation."
+    }
+  }
+]

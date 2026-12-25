@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Check, Copy, Lock } from "lucide-react"
 
+import { Face } from "@/components/practice/face"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { OpenedChat, Use } from "@/lib/practice/play"
@@ -110,8 +111,8 @@ export function TryGame({ code, owner }: { code: string; owner: boolean }) {
 
   return (
     <Screen className="gap-4">
-      <h1 className="text-2xl font-semibold">Your inbox</h1>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <h1 className="font-display text-3xl">Your inbox</h1>
+      {error ? <p className="text-sm font-bold text-coral-ink">{error}</p> : null}
 
       <ul className="space-y-3">
         {CHATS.map((id) => {
@@ -125,13 +126,11 @@ export function TryGame({ code, owner }: { code: string; owner: boolean }) {
                 type="button"
                 disabled={locked}
                 onClick={() => open(id, saved)}
-                className="flex w-full items-center gap-3 rounded-3xl border border-border bg-card p-4 text-left transition-colors enabled:hover:bg-accent/50 disabled:text-muted-foreground"
+                className="chunky pressable flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left enabled:hover:bg-accent disabled:text-muted-foreground"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
-                  D
-                </span>
+                <Face who="dan" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">Dan</span>
+                  <span className="block font-extrabold">Dan</span>
                   <span className="block truncate text-sm text-muted-foreground">
                     {locked ? "Will write again tomorrow" : chat ? previewOf(chat) : "New message"}
                   </span>
@@ -154,7 +153,7 @@ export function TryGame({ code, owner }: { code: string; owner: boolean }) {
       {owner ? (
         <Button
           variant="ghost"
-          className="mt-auto rounded-2xl"
+          className="mt-auto"
           onClick={() => {
             if (!confirm("Delete both chats in this browser and start again?")) return
             localStorage.removeItem(STORAGE_KEY)
@@ -178,7 +177,8 @@ function Welcome({ error, onStart }: { error: string; onStart: () => Promise<voi
 
   return (
     <Screen className="justify-center gap-5 text-[15px] leading-7">
-      <h1 className="text-2xl font-semibold">Two short chats with Dan</h1>
+      <Face who="dan" className="size-20" />
+      <h1 className="font-display text-3xl">Two short chats with Dan</h1>
       <p>
         Dan has a small fitness app, and you&apos;re building a sign-up page for him. Dan isn&apos;t real, but he reacts
         like a real client.
@@ -189,8 +189,8 @@ function Welcome({ error, onStart }: { error: string; onStart: () => Promise<voi
       </p>
       <p>Dan writes to you today and tomorrow. Please use the same device and the same browser for both chats.</p>
 
-      <div className="space-y-2 rounded-3xl border border-border bg-card p-5 text-sm leading-6">
-        <p className="font-medium">Before you start</p>
+      <div className="chunky rounded-3xl bg-card p-5 space-y-2 text-sm leading-6">
+        <p className="font-extrabold">Before you start</p>
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
           <li>An AI from OpenAI plays Dan, so your messages go to OpenAI. Please don&apos;t write anything private.</li>
           <li>Your chats stay in this browser until you copy them and send them to us.</li>
@@ -202,12 +202,12 @@ function Welcome({ error, onStart }: { error: string; onStart: () => Promise<voi
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm font-bold text-coral-ink">
           {error}
         </p>
       ) : null}
       <Button
-        className="h-12 rounded-2xl text-base"
+        size="lg"
         disabled={starting}
         onClick={async () => {
           setStarting(true)
@@ -236,9 +236,9 @@ function CopyChats({ saved }: { saved: Saved }) {
   }
 
   return (
-    <section className="space-y-3 rounded-3xl border border-border bg-card p-5 text-sm leading-6">
+    <section className="chunky rounded-3xl bg-card p-5 space-y-3 text-sm leading-6">
       <p>Please send your chats to the person who gave you this link. Copy them here, then paste them into a message.</p>
-      <Button variant="outline" className="h-11 w-full rounded-2xl" onClick={copy}>
+      <Button variant="outline" size="lg" className="w-full" onClick={copy}>
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         {copied ? "Copied. Now paste them into a message" : "Copy my chats"}
       </Button>

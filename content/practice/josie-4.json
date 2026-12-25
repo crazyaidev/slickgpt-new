@@ -1,0 +1,48 @@
+{
+  "id": "josie-4",
+  "kind": "story",
+  "title": "We're live!",
+  "client": "josie",
+  "move": "finish",
+  "smallTalk": true,
+  "budget": { "atLeast": 2, "atMost": 3, "because": "The first orders are coming in, and Josie has to pack them." },
+  "briefing": {
+    "facts": ["Josie's shop has been online since this morning", "You have time for more work from next week", "An honest review would help you. Never ask for five stars"],
+    "job": "Celebrate with her. Then ask for an honest review, or what's next."
+  },
+  "jobIsDone": "The learner was happy with her about the shop AND asked for an honest review, or asked what she needs next, or said that they have time for more.",
+  "gaveAwayIf": null,
+  "badPromiseIf": null,
+  "openings": {
+    "first": ["WE'RE LIVE 🎉🎉"],
+    "warm": ["WE'RE LIVE 🎉🎉", "you did this!!"],
+    "fine": ["WE'RE LIVE 🎉🎉"],
+    "cool": ["so, we're live! 🎉"],
+    "gave": ["WE'RE LIVE 🎉🎉", "and thank you again for the quiz!!"]
+  },
+  "secret": {
+    "truth": "She has more work for this freelancer, a page for gift boxes, but she thinks they're too busy for her now.",
+    "beforeTheHunch": "you must have so many other clients waiting for you",
+    "ifHeOpensUp": "first order is from my old teacher!! I cried a little"
+  },
+  "hunch": {
+    "question": "What's going on with Josie?",
+    "answers": ["She found a mistake on the site", "She has more work, but thinks you have no time", "She wants to pay less next time", "Nothing, she's just happy"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Be happy with her first. Then ask one thing.",
+    "start": "Yesss, congrats Josie!…",
+    "fullLines": ["Congrats, Josie! It looks ____. If you have a minute, an honest review would really help me.", "So happy for you! What's next for ____? I have time from next week."]
+  },
+  "flip": {
+    "warm": [["Cleo", "the shop looks AMAZING"], ["Josie", "right??"], ["quote"], ["Cleo", "so ask about the gift boxes!"], ["Josie", "I will!! I was scared they'd be too busy for me"]],
+    "fine": [["Cleo", "the shop looks AMAZING"], ["Josie", "right??"], ["quote"], ["Cleo", "and the gift boxes? who builds that page"], ["Josie", "I'll ask my web person. fingers crossed 🤞"]],
+    "rude": [["Cleo", "the shop looks AMAZING"], ["Josie", "yeah"], ["quote"], ["Cleo", "hm. and the gift boxes? who builds that page"], ["Josie", "not sure anymore"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "nothing yet, but she'll ask you about the gift boxes", "feelsNow": "proud, and ready to ask you for more" },
+    "fine": { "agreedOn": "nothing new", "feelsNow": "happy about her shop" },
+    "rude": { "agreedOn": "nothing new", "feelsNow": "happy about her shop, less about you" }
+  }
+}

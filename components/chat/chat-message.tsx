@@ -2,18 +2,17 @@
 
 import { useState } from "react"
 import {
-  Bot,
   Check,
   Copy,
   Edit2,
   ExternalLink,
   Globe,
   Trash2,
-  User,
 } from "lucide-react"
 
 import { MessageMarkdown } from "@/components/chat/message-markdown"
-import { Badge } from "@/components/ui/badge"
+import { Tag } from "@/components/game/parts"
+import { Robot } from "@/components/game/robot"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
@@ -22,6 +21,7 @@ import { cn } from "@/lib/utils"
 
 interface ChatMessageProps {
   message: Message
+  agentId: string
   /** An edit that couldn't be saved. The message then opens with it. */
   unsavedText?: string
   onEdit?: (messageId: string, content: string) => void
@@ -30,6 +30,7 @@ interface ChatMessageProps {
 
 export function ChatMessage({
   message,
+  agentId,
   unsavedText,
   onEdit,
   onDelete,
@@ -81,38 +82,31 @@ export function ChatMessage({
   }
 
   return (
-    <div className={cn("group w-full py-6", isUser && "flex justify-end")}>
-      <div className={cn("min-w-0", isUser ? "max-w-[78%]" : "w-full")}>
+    <div className={cn("group w-full py-4", isUser && "flex justify-end")}>
+      <div className={cn("min-w-0", isUser ? "max-w-[85%] sm:max-w-[78%]" : "w-full")}>
         <div
           className={cn(
-            "mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground",
+            "mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground",
             isUser ? "justify-end" : "justify-start",
           )}
         >
-          {isUser ? (
-            <User className="h-4 w-4" />
-          ) : (
-            <Bot className="h-4 w-4" />
-          )}
-          <span className="font-medium text-foreground/80">
+          {isUser ? null : <Robot seed={agentId} className="size-9" />}
+          <span className="font-extrabold text-foreground">
             {isUser ? "You" : "Assistant"}
           </span>
 
           {message.webSearchUsed ? (
-            <Badge
-              variant="secondary"
-              className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium"
-            >
-              <Globe className="h-3 w-3" />
+            <Tag tone="sky">
+              <Globe />
               Web
-            </Badge>
+            </Tag>
           ) : null}
 
           {message.sources && message.sources.length > 0 ? (
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 rounded-full px-3 text-xs"
+              className="h-7 text-xs"
               onClick={() => setShowSources((current) => !current)}
             >
               {showSources ? "Hide" : "Show"} sources
@@ -122,9 +116,10 @@ export function ChatMessage({
 
         <div
           className={cn(
-            isUser
-              ? "rounded-[26px] bg-secondary px-5 py-4 text-secondary-foreground"
-              : "px-1",
+            "rounded-3xl px-5 py-4",
+            isUser && !isEditing
+              ? "on-color rounded-br-lg bg-sun shadow-[0_4px_0_0_var(--sun-edge)]"
+              : "chunky rounded-tl-lg bg-card text-card-foreground",
           )}
         >
           {isEditing ? (
@@ -132,24 +127,23 @@ export function ChatMessage({
               <Textarea
                 value={editContent}
                 onChange={(event) => setEditContent(event.target.value)}
-                className="min-h-[160px] rounded-[1.5rem] border-border bg-background"
+                className="min-h-[160px]"
                 autoFocus
               />
               <div className="flex flex-wrap gap-2">
-                <Button className="rounded-full" size="sm" onClick={handleEdit} disabled={!onEdit}>
+                <Button variant="mint" size="sm" onClick={handleEdit} disabled={!onEdit}>
                   Save
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-full border-border bg-transparent"
                   onClick={handleCancelEdit}
                 >
                   Cancel
                 </Button>
               </div>
               {onEdit ? null : (
-                <p className="text-xs text-muted-foreground">You can save as soon as the answer below is finished.</p>
+                <p className="text-xs">You can save as soon as the answer below is finished.</p>
               )}
             </div>
           ) : message.content ? (
@@ -179,8 +173,8 @@ export function ChatMessage({
         ) : null}
 
         {showSources && message.sources && message.sources.length > 0 ? (
-          <div className="mt-4 rounded-[1.5rem] border border-border bg-card p-4">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="mt-4 rounded-2xl border-2 bg-field p-4">
+            <p className="font-display text-sm">
               Sources
             </p>
             <ul className="mt-3 space-y-2">
@@ -190,7 +184,7 @@ export function ChatMessage({
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                    className="inline-flex max-w-full items-center gap-2 text-sm font-bold text-sky-ink hover:underline"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">
@@ -204,8 +198,8 @@ export function ChatMessage({
         ) : null}
 
         {message.citations && message.citations.length > 0 ? (
-          <details className="mt-4 rounded-[1.5rem] border border-border bg-card p-4 text-sm text-muted-foreground">
-            <summary className="cursor-pointer font-medium text-foreground">
+          <details className="mt-4 rounded-2xl border-2 bg-field p-4 text-sm text-muted-foreground">
+            <summary className="font-extrabold text-foreground">
               {message.citations.length} citation
               {message.citations.length === 1 ? "" : "s"}
             </summary>
@@ -216,7 +210,7 @@ export function ChatMessage({
                     href={citation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-start gap-2 text-primary hover:underline"
+                    className="inline-flex items-start gap-2 font-bold text-sky-ink hover:underline"
                   >
                     <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{citation.title}</span>
@@ -237,7 +231,7 @@ export function ChatMessage({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 rounded-full px-3 text-xs"
+              className="h-8 text-xs"
               onClick={handleCopy}
             >
               {copied ? (
@@ -257,7 +251,7 @@ export function ChatMessage({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 rounded-full px-3 text-xs"
+                className="h-8 text-xs"
                 onClick={handleEdit}
               >
                 <Edit2 className="h-3.5 w-3.5" />
@@ -269,7 +263,7 @@ export function ChatMessage({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 rounded-full px-3 text-xs hover:text-destructive"
+                className="h-8 text-xs hover:text-coral-ink"
                 onClick={() => onDelete(message.id)}
               >
                 <Trash2 className="h-3.5 w-3.5" />

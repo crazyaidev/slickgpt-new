@@ -17,11 +17,11 @@ export function DeleteAccount({ email }: { email: string }) {
     <SettingsCard title="Delete account" text="Deletes your account with all agents, chats and documents.">
       <Dialog>
         <DialogTrigger asChild>
-          <Button variant="destructive" className="h-12 rounded-2xl px-6">
+          <Button variant="destructive" size="lg">
             Delete my account
           </Button>
         </DialogTrigger>
-        <DialogContent className="rounded-[2rem]">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>

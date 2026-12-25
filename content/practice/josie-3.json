@@ -1,0 +1,52 @@
+{
+  "id": "josie-3",
+  "kind": "story",
+  "title": "One tiny thing",
+  "client": "josie",
+  "move": "price",
+  "wantsItFree": true,
+  "budget": { "atLeast": 2, "atMost": 4, "because": "Josie's shop opens in ten minutes." },
+  "briefing": {
+    "facts": ["The quiz is not in the deal", "It's a day's work, and your day costs $300"],
+    "job": "Like the idea, and put a price on it."
+  },
+  "jobIsDone": "She knows that the quiz costs extra, and how much: $300. 'It costs extra' without the amount isn't enough, and Josie then asks how much it would be.",
+  "gaveAwayIf": "The learner says yes to the quiz without saying that it costs extra, or offers it for free or for less than $300.",
+  "badPromiseIf": null,
+  "openings": {
+    "first": ["ok I'm obsessed with the shop page", "one tiny thing, sorry!! could we add a little quiz so people can find their scent?"],
+    "warm": ["ok I'm OBSESSED with the shop page!!", "one tiny thing, sorry!! could we add a little quiz so people can find their scent?"],
+    "fine": ["ok I'm obsessed with the shop page", "one tiny thing, sorry!! could we add a little quiz so people can find their scent?"],
+    "cool": ["the shop page looks good!", "one thing, sorry. could we add a little quiz so people can find their scent?"],
+    "gave": ["ok I'm OBSESSED with the shop page!!", "one tiny thing, sorry!! could we add a little quiz so people can find their scent?"]
+  },
+  "secret": {
+    "truth": "Her sister told her that every extra costs money. She expects a price and has put some money aside for it.",
+    "beforeTheHunch": "my sister does my budget, she'll ask me about it tonight 😅",
+    "ifHeOpensUp": "I'd be Sea Salt & Driftwood. obviously"
+  },
+  "hunch": {
+    "question": "What's going on with Josie?",
+    "answers": ["She hopes that you'll do it for free", "She already expects a price", "She's unhappy with the shop page", "Nothing, she just loves quizzes"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Say what you like about the idea. Then name the price.",
+    "start": "Love that idea…",
+    "fullLines": ["Love it! That's about a day's work, so ____. Want me to go ahead?", "Such a fun idea. It isn't in our deal yet, but I can add it for ____."]
+  },
+  "flip": {
+    "warm": [["Cleo", "did you ask about the quiz"], ["Josie", "yes!! $300"], ["Cleo", "told you. that's a fair price"], ["quote"], ["Josie", "honestly that was so easy"]],
+    "fine": [["Cleo", "did you ask about the quiz"], ["Josie", "yes. $300"], ["quote"], ["Cleo", "told you. that's normal"], ["Josie", "I know, I know. I saved up for it"]],
+    "gave": [["Cleo", "did you ask about the quiz"], ["quote"], ["Cleo", "that's way too cheap. I told you to plan $300"], ["Josie", "I know!! should I ask about gift cards too? 👀"]],
+    "rude": [["Cleo", "did you ask about the quiz"], ["Josie", "yes. $300"], ["quote"], ["Cleo", "ouch. fair price though"], ["Josie", "yeah. now I feel bad for asking"]],
+    "cool": [["Cleo", "did you ask about the quiz"], ["quote"], ["Cleo", "so what does it cost?"], ["Josie", "no idea. I had the money ready and everything"], ["Cleo", "weird"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "the quiz, for $300", "feelsNow": "excited, and sure that you're fair" },
+    "fine": { "agreedOn": "the quiz, for $300", "feelsNow": "fine with the price" },
+    "gave": { "agreedOn": "the quiz, for less than it's worth", "feelsNow": "delighted. She already has the next idea" },
+    "rude": { "agreedOn": "the quiz, for $300", "feelsNow": "sorry that she asked" },
+    "cool": { "agreedOn": "nothing. She still doesn't know the price", "feelsNow": "not sure if you want to do it" }
+  }
+}

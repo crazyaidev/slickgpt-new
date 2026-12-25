@@ -10,11 +10,13 @@ import { SettingsCard } from "@/components/account/settings-card"
 import { AppShell } from "@/components/app-shell"
 import { CountryField, Field, FormError, SelectField, SubmitButton } from "@/components/auth/fields"
 import { useSubmit } from "@/components/auth/use-submit"
+import { PracticeSettingsForm } from "@/components/practice/practice-settings"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useToast } from "@/hooks/use-toast"
 import { signOutOthers } from "@/lib/auth"
 import { loadEverything } from "@/lib/data/export"
+import type { PracticeSettings } from "@/lib/data/practice"
 import { saveProfile } from "@/lib/data/profile"
 import { useStore } from "@/lib/store"
 import { createClient } from "@/lib/supabase/client"
@@ -31,9 +33,10 @@ interface AccountSettingsProps {
   /** In dollars. */
   usedThisMonth: number
   allowance: number
+  practice: PracticeSettings
 }
 
-export function AccountSettings({ profile, usedThisMonth, allowance }: AccountSettingsProps) {
+export function AccountSettings({ profile, usedThisMonth, allowance, practice }: AccountSettingsProps) {
   const email = useStore((state) => state.account?.email ?? "")
 
   return (
@@ -41,14 +44,15 @@ export function AccountSettings({ profile, usedThisMonth, allowance }: AccountSe
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="space-y-6">
           <ProfileForm {...profile} />
+          <PracticeSettingsForm {...practice} />
           <EmailForm email={email} />
           <PasswordForm email={email} />
         </div>
         <div className="space-y-6">
           <SettingsCard title="AI this month" text="On the 1st it starts again.">
-            <p className="text-2xl font-semibold">
+            <p className="font-display text-3xl">
               {inDollars(usedThisMonth)}{" "}
-              <span className="text-base font-normal text-muted-foreground">of {inDollars(allowance)}</span>
+              <span className="font-sans text-base font-bold text-muted-foreground">of {inDollars(allowance)}</span>
             </p>
             <Progress className="mt-3" value={usedThisMonth} max={allowance || 1} aria-label="Used this month" />
           </SettingsCard>
@@ -105,7 +109,7 @@ function YourData() {
         <FormError>{error}</FormError>
         <Button
           variant="outline"
-          className="h-12 rounded-2xl px-6"
+          size="lg"
           disabled={busy}
           onClick={() =>
             submit(async () => download("my-data.json", JSON.stringify(await loadEverything(createClient()), null, 2)))()
@@ -132,7 +136,7 @@ function OtherDevices() {
         <FormError>{error}</FormError>
         <Button
           variant="outline"
-          className="h-12 rounded-2xl px-6"
+          size="lg"
           disabled={busy}
           onClick={() =>
             submit(async () => {

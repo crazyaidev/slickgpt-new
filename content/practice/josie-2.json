@@ -1,0 +1,48 @@
+{
+  "id": "josie-2",
+  "kind": "story",
+  "title": "Burned candles",
+  "client": "josie",
+  "move": "interest",
+  "smallTalk": true,
+  "budget": { "atLeast": 2, "atMost": 3, "because": "The next batch is already on the stove." },
+  "briefing": {
+    "facts": ["Josie makes all her candles herself, in her kitchen", "The website is going fine. Nothing is urgent"],
+    "job": "React like a person. No advice, no work talk."
+  },
+  "jobIsDone": "The learner reacted to the burned candles with some feeling, such as sympathy, a light joke or a story of their own, and didn't answer with advice or work instead.",
+  "gaveAwayIf": null,
+  "badPromiseIf": null,
+  "openings": {
+    "first": ["burned a whole batch 😭", "📷 A tray of 24 candles, black and melted"],
+    "warm": ["ok you'll feel this one. burned a whole batch 😭", "📷 A tray of 24 candles, black and melted"],
+    "fine": ["burned a whole batch 😭", "📷 A tray of 24 candles, black and melted"],
+    "cool": ["not my day. burned a whole batch 😭", "📷 A tray of 24 candles, black and melted"],
+    "gave": ["ok you'll feel this one. burned a whole batch 😭", "📷 A tray of 24 candles, black and melted"]
+  },
+  "secret": {
+    "truth": "Nothing is wrong. She doesn't need help, and she isn't upset with anyone. She just wanted to show someone.",
+    "beforeTheHunch": "the whole kitchen smells like a campfire",
+    "ifHeOpensUp": "I once set off the fire alarm in the whole building. with lavender"
+  },
+  "hunch": {
+    "question": "What's going on with Josie?",
+    "answers": ["She wants you to help her fix it", "She's running out of money", "She'll be late with her part", "Nothing, she just wanted to show someone"],
+    "right": 3
+  },
+  "hints": {
+    "aim": "Say how that must feel. One short line is enough.",
+    "start": "Oh noooo…",
+    "fullLines": ["Oh no, the whole batch! That must have taken you ____.", "Ouch. I once burned ____, so I feel you."]
+  },
+  "flip": {
+    "warm": [["Josie", "burned the vanilla ones"], ["Cleo", "AGAIN??"], ["Josie", "yes. told my web person"], ["quote"], ["Josie", "ok I feel better. starting over"]],
+    "fine": [["Josie", "burned the vanilla ones"], ["Cleo", "AGAIN??"], ["Josie", "yes. told my web person too"], ["quote"], ["Josie", "anyway. starting over"]],
+    "rude": [["Josie", "burned the vanilla ones"], ["Cleo", "AGAIN??"], ["Josie", "yes. told my web person too"], ["quote"], ["Cleo", "wow. come over tonight, I'll cook"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "nothing, and that's fine", "feelsNow": "better already" },
+    "fine": { "agreedOn": "nothing, and that's fine", "feelsNow": "still a bit sad about the vanilla ones" },
+    "rude": { "agreedOn": "nothing, and that's fine", "feelsNow": "sorry that she told you" }
+  }
+}

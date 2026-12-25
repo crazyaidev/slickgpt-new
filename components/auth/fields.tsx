@@ -1,17 +1,15 @@
 "use client"
 
-import { useId, type ComponentProps, type ReactNode } from "react"
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { fieldLook, Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { COUNTRIES, hasAI } from "@/lib/ai/countries"
 import { CODE_LENGTH, PASSWORD_LENGTH } from "@/lib/auth"
 import { cn } from "@/lib/utils"
-
-const box = "h-12 rounded-2xl border-border/70 bg-background/60"
 
 interface FieldProps extends Omit<ComponentProps<"input">, "onChange" | "value"> {
   label: string
@@ -31,7 +29,7 @@ export function Field({ label, hint, value, onChange, className, ...props }: Fie
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={cn(box, className)}
+        className={cn("h-12", className)}
         {...props}
       />
       {hint ? (
@@ -98,10 +96,7 @@ export function SelectField({ label, hint, value, onChange, children, ...props }
         onChange={(event) => onChange(event.target.value)}
         required
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={cn(
-          box,
-          "w-full border px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 [&>option]:bg-background",
-        )}
+        className={cn(fieldLook, "h-12 w-full rounded-2xl px-3 text-base md:text-sm [&>option]:bg-popover")}
         {...props}
       >
         {children}
@@ -142,11 +137,11 @@ export function ConsentField({ checked, onChange }: { checked: boolean; onChange
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         required
-        className="mt-1 h-4 w-4 shrink-0 accent-primary"
+        className="mt-0.5 size-5 shrink-0 accent-sky-edge"
       />
       <span>
         I&apos;m 18 or older and accept the{" "}
-        <Link href="/privacy" target="_blank" className="font-medium underline underline-offset-4">
+        <Link href="/privacy" target="_blank" className="font-extrabold underline underline-offset-4">
           privacy page
         </Link>
         .
@@ -164,7 +159,8 @@ export function SubmitButton({ busy, disabled, className, children, ...props }: 
     <Button
       type="submit"
       disabled={busy || disabled}
-      className={cn("h-12 w-full rounded-2xl text-base", className)}
+      size="lg"
+      className={cn("w-full", className)}
       {...props}
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-label="One moment" /> : null}
@@ -173,9 +169,17 @@ export function SubmitButton({ busy, disabled, className, children, ...props }: 
   )
 }
 
-export const FormError = ({ children }: { children: string }) =>
-  children ? (
-    <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm leading-6 text-destructive">
+export function FormError({ children }: { children: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    // On a small screen it could be just out of sight.
+    ref.current?.scrollIntoView({ block: "nearest" })
+  }, [children])
+
+  return children ? (
+    <p ref={ref} role="alert" className="rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold leading-6 text-coral-ink">
       {children}
     </p>
   ) : null
+}

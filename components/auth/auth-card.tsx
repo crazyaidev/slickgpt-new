@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import { Panel } from "@/components/game/parts"
+
 interface AuthCardProps {
   title: string
   text?: ReactNode
@@ -10,11 +12,11 @@ interface AuthCardProps {
 export function AuthCard({ title, text, children, footer }: AuthCardProps) {
   return (
     <>
-      <div className="wrap-anywhere rounded-[2rem] border border-border/70 bg-card/80 p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <Panel className="wrap-anywhere p-6 sm:p-8 md:p-8">
+        <h1 className="font-display text-3xl leading-tight">{title}</h1>
         {text ? <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p> : null}
         <div className="mt-6">{children}</div>
-      </div>
+      </Panel>
       {footer ? <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div> : null}
     </>
   )

@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Bot, Database, Home, LogOut, Settings, Users } from "lucide-react"
+import { Bot, Database, Flag, Gamepad2, Home, LogOut, Settings, Users, type LucideIcon } from "lucide-react"
 
+import { Logo } from "@/components/game/logo"
+import { Tile, type Tone } from "@/components/game/parts"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -13,40 +15,71 @@ import { describe } from "@/lib/errors"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const navigation = [
-  {
-    name: "Dashboard",
-    href: "/",
-    icon: Home,
-    matches: (pathname: string) => pathname === "/",
-  },
+interface NavigationItem {
+  name: string
+  href: string
+  icon: LucideIcon
+  tone: Tone
+  matches: (pathname: string) => boolean
+}
+
+const dashboard: NavigationItem = {
+  name: "Dashboard",
+  href: "/",
+  icon: Home,
+  tone: "sun",
+  matches: (pathname) => pathname === "/",
+}
+
+/** Needs an account, because what the clients remember is stored in the database. */
+const practice: NavigationItem = {
+  name: "English practice",
+  href: "/practice",
+  icon: Gamepad2,
+  tone: "mint",
+  matches: (pathname) => pathname.startsWith("/practice"),
+}
+
+const workspace: NavigationItem[] = [
   {
     name: "Agents",
     href: "/agents",
     icon: Bot,
-    matches: (pathname: string) =>
-      pathname.startsWith("/agents") || pathname.startsWith("/chat"),
+    tone: "sky",
+    matches: (pathname) => pathname.startsWith("/agents") || pathname.startsWith("/chat"),
   },
   {
     name: "RAG Pipeline",
     href: "/rag",
     icon: Database,
-    matches: (pathname: string) => pathname.startsWith("/rag"),
+    tone: "grape",
+    matches: (pathname) => pathname.startsWith("/rag"),
   },
   {
     name: "Settings",
     href: "/settings",
     icon: Settings,
-    matches: (pathname: string) => pathname.startsWith("/settings"),
+    tone: "coral",
+    matches: (pathname) => pathname.startsWith("/settings"),
   },
 ]
 
-const forAdmins = {
-  name: "Users",
-  href: "/admin/users",
-  icon: Users,
-  matches: (pathname: string) => pathname.startsWith("/admin"),
-}
+const forAdmins: NavigationItem[] = [
+  {
+    name: "Users",
+    href: "/admin/users",
+    icon: Users,
+    tone: "sky",
+    matches: (pathname) => pathname.startsWith("/admin/users"),
+  },
+  {
+    name: "Practice reports",
+    href: "/admin/practice",
+    icon: Flag,
+    tone: "mint",
+    matches: (pathname) => pathname.startsWith("/admin/practice"),
+  },
+]
 
 interface SidebarNavProps {
   /** Only matters on phones. From tablet size on, the menu is always there. */
@@ -59,6 +92,7 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
   const account = useStore((state) => state.account)
   const { toast } = useToast()
   const firstLink = useRef<HTMLAnchorElement>(null)
+  const items = [dashboard, ...(account ? [practice] : []), ...workspace, ...(account?.isAdmin ? forAdmins : [])]
 
   useEffect(() => {
     if (open) firstLink.current?.focus()
@@ -70,30 +104,23 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 z-30 bg-black/45 md:hidden"
+          className="fixed inset-0 z-30 bg-[oklch(0.15_0.05_285/0.6)] md:hidden"
           onClick={onClose}
         />
       ) : null}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-sidebar transition-transform md:visible md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r-2 bg-sidebar transition-transform md:visible md:translate-x-0",
           open ? "translate-x-0" : "invisible -translate-x-full",
         )}
       >
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-            <Bot className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold text-sidebar-foreground">
-              SlickGPT
-            </h1>
-          </div>
-        </div>
+        <h1 className="flex h-18 shrink-0 items-center border-b-2 border-sidebar-border px-5 text-sidebar-foreground">
+          <Logo />
+        </h1>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {[...navigation, ...(account?.isAdmin ? [forAdmins] : [])].map((item, index) => {
+        <nav className="flex-1 space-y-2.5 overflow-y-auto px-4 py-5">
+          {items.map((item, index) => {
             const isActive = item.matches(pathname)
 
             return (
@@ -102,28 +129,29 @@ export function SidebarNav({ open, onClose }: SidebarNavProps) {
                 ref={index === 0 ? firstLink : undefined}
                 href={item.href}
                 onClick={onClose}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-2xl p-2 text-[15px] font-extrabold outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+                    ? "chunky bg-card text-card-foreground"
+                    : "border-2 border-transparent text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
                 )}
               >
-                <item.icon className="h-5 w-5" />
+                <Tile icon={item.icon} tone={item.tone} size="sm" />
                 {item.name}
               </Link>
             )
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-sidebar-border p-4">
+        <div className="shrink-0 border-t-2 border-sidebar-border p-4 text-sidebar-foreground">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-sidebar-foreground">Theme</span>
+            <span className="text-sm font-bold">Theme</span>
             <ThemeToggle />
           </div>
           {account ? (
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="truncate text-sm text-sidebar-foreground" title={account.email}>
+              <span className="truncate text-sm" title={account.email}>
                 {account.email}
               </span>
               <Button

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "db:types": "npx supabase@3 gen types typescript --remote --schema public > lib/supabase/database.ts",
-    "check:practice": "node --env-file=.env.local --import ./tests/resolve.mjs scripts/check-practice.ts",
+    "check:practice": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./tests/resolve.mjs scripts/check-practice.ts",
     "clean:next-dev": "node scripts/clean-next-dev.mjs",
     "build": "next build",
     "dev": "node scripts/clean-next-dev.mjs && next dev --webpack",

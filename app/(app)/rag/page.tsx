@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { AppShell } from "@/components/app-shell"
+import { Counter, Panel, PanelTitle, Tag, Tile } from "@/components/game/parts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -174,57 +175,60 @@ function RAGContent() {
       description="Bring URLs and documents into the workspace so assistants can answer with more context."
     >
       <div className="space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/80 p-6 shadow-[0_20px_80px_-52px_rgba(0,0,0,0.65)] backdrop-blur md:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <Panel>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                Retrieval workspace
-              </div>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Load source material once, then reuse it in every chat.
+              <Tag tone="grape">
+                <Sparkles />
+                Your library
+              </Tag>
+              <h2 className="mt-3 font-display text-2xl leading-tight md:text-3xl">
+                Save your sources once, then ask about them.
               </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
-                Save background context so proposal writing, research, and
-                answer generation can start from better information.
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Add web pages, notes and old proposals. On the Query tab, the AI
+                answers from them.
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <KnowledgeStatCard
+            <div className="grid gap-3 sm:grid-cols-3 lg:w-[31rem] lg:shrink-0">
+              <Counter
+                tone="grape"
                 icon={Database}
                 label="Documents"
                 value={documents.length}
               />
-              <KnowledgeStatCard
+              <Counter
+                tone="sky"
                 icon={Globe}
                 label="URLs"
                 value={documents.filter((doc) => doc.metadata.type === "url").length}
               />
-              <KnowledgeStatCard
+              <Counter
+                tone="sun"
                 icon={FileText}
                 label="Files"
                 value={documents.filter((doc) => doc.metadata.type === "file").length}
               />
             </div>
           </div>
-        </section>
+        </Panel>
 
         <Tabs defaultValue="url" className="space-y-5">
-          <TabsList className="h-auto w-full flex-wrap justify-start gap-2 rounded-[1.75rem] border border-border/70 bg-card/70 p-2">
-            <TabsTrigger value="url" className="h-10 rounded-2xl px-4">
+          <TabsList>
+            <TabsTrigger value="url">
               <Globe className="h-4 w-4" />
               Embed URL
             </TabsTrigger>
-            <TabsTrigger value="file" className="h-10 rounded-2xl px-4">
+            <TabsTrigger value="file">
               <FileText className="h-4 w-4" />
               Embed file
             </TabsTrigger>
-            <TabsTrigger value="query" className="h-10 rounded-2xl px-4">
+            <TabsTrigger value="query">
               <Search className="h-4 w-4" />
               Query
             </TabsTrigger>
-            <TabsTrigger value="documents" className="h-10 rounded-2xl px-4">
+            <TabsTrigger value="documents">
               <Database className="h-4 w-4" />
               Documents
             </TabsTrigger>
@@ -241,12 +245,12 @@ function RAGContent() {
                   placeholder="https://example.com/article"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  className="h-12 rounded-2xl border-border/70 bg-background/60"
+                  
                 />
                 <Button
                   onClick={handleEmbedUrl}
                   disabled={isEmbeddingUrl}
-                  className="h-11 rounded-2xl px-5"
+                  size="lg"
                 >
                   {isEmbeddingUrl ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -269,19 +273,19 @@ function RAGContent() {
                   placeholder="document.txt"
                   value={fileName}
                   onChange={(event) => setFileName(event.target.value)}
-                  className="h-12 rounded-2xl border-border/70 bg-background/60"
+                  
                 />
                 <Textarea
                   placeholder="Paste your file content here..."
                   value={fileContent}
                   onChange={(event) => setFileContent(event.target.value)}
                   rows={10}
-                  className="rounded-[1.5rem] border-border/70 bg-background/60"
+                  
                 />
                 <Button
                   onClick={handleEmbedFile}
                   disabled={isEmbeddingFile}
-                  className="h-11 rounded-2xl px-5"
+                  size="lg"
                 >
                   {isEmbeddingFile ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -305,12 +309,12 @@ function RAGContent() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   rows={4}
-                  className="rounded-[1.5rem] border-border/70 bg-background/60"
+                  
                 />
                 <Button
                   onClick={handleQuery}
                   disabled={isQuerying}
-                  className="h-11 rounded-2xl px-5"
+                  size="lg"
                 >
                   {isQuerying ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -321,8 +325,8 @@ function RAGContent() {
                 </Button>
 
                 {queryResult ? (
-                  <div className="rounded-[1.5rem] border border-border/70 bg-background/60 p-5">
-                    <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
+                  <div className="rounded-2xl border-2 bg-field p-5">
+                    <p className="mb-2 font-display text-sm">
                       Answer
                     </p>
                     <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">
@@ -340,7 +344,7 @@ function RAGContent() {
               description="Everything the app can use to answer your questions."
             >
               {documents.length === 0 ? (
-                <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/55 p-6 text-sm text-muted-foreground">
+                <div className="rounded-2xl border-2 border-dashed p-6 text-sm text-muted-foreground">
                   No documents yet. Embed a URL or paste a file to start building
                   the workspace memory.
                 </div>
@@ -349,19 +353,17 @@ function RAGContent() {
                   {documents.map((doc) => (
                     <div
                       key={doc.id}
-                      className="rounded-[1.5rem] border border-border/70 bg-background/60 p-4"
+                      className="rounded-2xl border-2 bg-field p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                            {doc.metadata.type === "url" ? (
-                              <Globe className="h-4 w-4" />
-                            ) : (
-                              <FileText className="h-4 w-4" />
-                            )}
-                          </div>
+                          <Tile
+                            size="sm"
+                            icon={doc.metadata.type === "url" ? Globe : FileText}
+                            tone={doc.metadata.type === "url" ? "sky" : "sun"}
+                          />
                           <div className="min-w-0">
-                            <p className="break-all font-medium">
+                            <p className="break-all font-extrabold">
                               {doc.metadata.source}
                             </p>
                             <p className="mt-1 text-sm text-muted-foreground">
@@ -372,7 +374,7 @@ function RAGContent() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          className="h-8 w-8 shrink-0 rounded-full hover:text-destructive"
+                          className="shrink-0 hover:text-coral-ink"
                           onClick={() => handleDelete(doc)}
                           aria-label={`Delete ${doc.metadata.source}`}
                         >
@@ -394,26 +396,6 @@ function RAGContent() {
   )
 }
 
-function KnowledgeStatCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Database
-  label: string
-  value: number
-}) {
-  return (
-    <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-        <Icon className="h-5 w-5" />
-      </div>
-      <p className="text-2xl font-semibold">{value}</p>
-      <p className="text-sm text-muted-foreground">{label}</p>
-    </div>
-  )
-}
-
 function KnowledgePanel({
   title,
   description,
@@ -424,13 +406,13 @@ function KnowledgePanel({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-[2rem] border border-border/70 bg-card/80 p-6 backdrop-blur md:p-7">
-      <h3 className="text-xl font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+    <Panel>
+      <PanelTitle>{title}</PanelTitle>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">
         {description}
       </p>
-      <div className="mt-6">{children}</div>
-    </div>
+      <div className="mt-5">{children}</div>
+    </Panel>
   )
 }
 

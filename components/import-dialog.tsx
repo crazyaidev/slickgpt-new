@@ -52,7 +52,7 @@ export function ImportDialog({ account }: { account: Account }) {
   }
 
   const copy = (
-    <Button variant="ghost" className="rounded-2xl" onClick={() => download("old-data.json", copyOldData())}>
+    <Button variant="ghost" onClick={() => download("old-data.json", copyOldData())}>
       <Download className="h-4 w-4" />
       Download a copy
     </Button>
@@ -61,7 +61,7 @@ export function ImportDialog({ account }: { account: Account }) {
   if (skipped) {
     return (
       <AlertDialog open>
-        <AlertDialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto rounded-[2rem]">
+        <AlertDialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle>{skipped.length > 0 ? "Not everything could be moved" : "Everything is moved"}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -81,7 +81,7 @@ export function ImportDialog({ account }: { account: Account }) {
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
             {skipped.length > 0 ? copy : null}
-            <Button className="rounded-2xl px-6" onClick={() => void goTo("/")}>
+            <Button onClick={() => void goTo("/")}>
               Continue
             </Button>
           </div>
@@ -92,7 +92,7 @@ export function ImportDialog({ account }: { account: Account }) {
 
   return (
     <AlertDialog open={found !== ""}>
-      <AlertDialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto rounded-[2rem]">
+      <AlertDialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>Move your old data?</AlertDialogTitle>
           <AlertDialogDescription>
@@ -111,7 +111,8 @@ export function ImportDialog({ account }: { account: Account }) {
           <>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
-                className="h-12 flex-1 rounded-2xl"
+                size="lg"
+                className="sm:flex-1"
                 onClick={() =>
                   submit(async () => {
                     setSkipped(await moveOldData(createClient(), account.id, setProgress))
@@ -123,7 +124,8 @@ export function ImportDialog({ account }: { account: Account }) {
               </Button>
               <Button
                 variant="outline"
-                className="h-12 flex-1 rounded-2xl"
+                size="lg"
+                className="sm:flex-1"
                 onClick={() => {
                   localStorage.setItem(NOT_NOW, session)
                   setFound("")
@@ -132,11 +134,11 @@ export function ImportDialog({ account }: { account: Account }) {
                 Not now
               </Button>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 border-t border-border/70 pt-4">
+            <div className="flex flex-wrap justify-center gap-2 border-t-2 pt-4">
               {copy}
               <Button
                 variant="ghost"
-                className="rounded-2xl text-destructive hover:text-destructive"
+                className="text-coral-ink hover:text-coral-ink"
                 onClick={() => {
                   if (confirm("Delete all of it from this browser? It isn't in any account, so it'd be gone for good.")) forget()
                 }}

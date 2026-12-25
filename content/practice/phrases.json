@@ -1,0 +1,34 @@
+{
+  "moves": [
+    { "id": "start", "name": "Start a chat", "lines": ["Hey Anna, how's your week going?", "How did the launch go?", "Doing anything fun this weekend?"] },
+    { "id": "interest", "name": "Show interest", "lines": ["Oh nice, that was quick!", "Oh no, that's annoying. Hope it's an easy fix.", "Ha, I know the feeling.", "Not too bad, thanks. You?", "It's been one of those weeks."] },
+    { "id": "needs", "name": "Find out what they need", "lines": ["Just so I've got this right: two versions, both in Spanish?", "When you say simpler, do you mean less text or fewer sections?", "Quick question: end of day Friday, your time or mine?", "Do you have an example of one you like?", "Could you add me to the account when you get a sec?"] },
+    { "id": "update", "name": "Give an update", "lines": ["Quick update: the login page is done.", "Getting there! Two pages left.", "All set. Here's the link.", "Just a heads-up, I'm off this Friday."] },
+    { "id": "late", "name": "Say it's late", "lines": ["I'm running a bit behind, sorry. You'll have it by 6 your time.", "I hit a snag with the payment part. Fixing it now, back to you by 3 your time.", "It'll be Friday, not Wednesday. Sorry about that."] },
+    { "id": "price", "name": "Say no, or name a price", "lines": ["Love the idea. That's about a day's work, so $300. Want me to go ahead?", "That's a bit outside what we agreed on. Want a quick quote?", "I can do the blog or the shop by Friday, but not both.", "I can't go lower on the price, but we could cut a page or two to fit your budget.", "Let me take a closer look first. I'll have a price for you by 5 your time.", "I see where you're coming from. My only worry is that it'll slow the page down."] },
+    { "id": "behind", "name": "Read what's behind it", "lines": ["Which one matters most to you?", "Just checking you saw the milestone from Monday. Anything you'd like changed?", "Sounds like this one's important. When do you need it?"] },
+    { "id": "finish", "name": "Finish well", "lines": ["Sounds good, talk Thursday.", "Let me know if anything comes up.", "It's been great working with you. Hope we get to do it again."] }
+  ],
+  "better": [
+    { "instead": "Dear Sir, I hope this message finds you well.", "try": "Hi Anna, hope your week's going well.", "why": "Reads like a mass email.", "move": "start" },
+    { "instead": "Kindly do the needful.", "try": "Could you approve it when you get a sec?", "why": "Normal in many countries, but clients in the US may not know it.", "move": "needs" },
+    { "instead": "I have a doubt.", "try": "I have a question.", "why": "Also normal in many countries. In the US, a doubt means that you don't quite believe it.", "move": "needs" },
+    { "instead": "Send me the files.", "try": "Could you send me the files when you get a chance?", "why": "Sounds like an order.", "move": "needs" },
+    { "instead": "It is impossible.", "try": "I can't get it done by Friday, sorry. Could we do Monday?", "why": "Closes the door. The new one offers a way.", "move": "price" },
+    { "instead": "I will check.", "try": "Let me check. I'll get back to you by 5 your time.", "why": "They want to know when.", "move": "update" }
+  ],
+  "understand": [
+    { "say": "eta?", "means": "When will it be ready?" },
+    { "say": "u, ur, tmrw, thx, idk", "means": "You, your, tomorrow, thanks, I don't know. Write the full words back." },
+    { "say": "got a sec?", "means": "Can you talk for a minute?" },
+    { "say": "I'm obsessed", "means": "I love it." },
+    { "say": "we're good", "means": "Everything is fine." },
+    { "say": "ballpark", "means": "A rough number." },
+    { "say": "touch base", "means": "Have a short talk." },
+    { "say": "let's circle back", "means": "Later. Sometimes it means never." },
+    { "say": "EOD", "means": "End of the working day. Ask: \"Your time or mine?\"" },
+    { "say": "table it", "means": "In the US: put it off. In the UK: discuss it now. Ask which one." },
+    { "say": "quite good", "means": "In the US about the same as \"good\", in the UK a bit weaker." },
+    { "say": "I only have a few minor comments", "means": "Sometimes it's a lot. Ask: \"Which one matters most?\"" }
+  ]
+}

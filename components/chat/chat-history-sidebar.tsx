@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { MessageSquare, PenSquare, Search, Trash2, X } from 'lucide-react';
 
+import { Robot } from '@/components/game/robot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -117,26 +118,24 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
   };
 
   return (
-    <aside className="flex h-full min-h-0 w-80 max-w-full flex-col border-r border-border bg-sidebar">
-      <div className="border-b border-border px-4 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-              Chat history
-            </p>
-            <h2 className="mt-1 truncate text-sm font-semibold text-sidebar-foreground">
-              {currentAgent.name}
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {agentChats.length} saved chats
-            </p>
+    <aside className="flex h-full min-h-0 w-80 max-w-full flex-col border-r-2 bg-sidebar">
+      <div className="border-b-2 px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Robot seed={currentAgent.id} />
+            <div className="min-w-0">
+              <h2 className="truncate font-display text-base leading-tight text-sidebar-foreground">
+                {currentAgent.name}
+              </h2>
+              <p className="mt-0.5 text-xs font-bold text-muted-foreground">
+                {agentChats.length} saved chats
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Button
               size="icon"
-              variant="outline"
-              className="h-9 w-9 rounded-full border-border bg-background"
               onClick={handleNewChat}
               aria-label="Start a new chat"
             >
@@ -146,7 +145,7 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-9 w-9 rounded-full md:hidden"
+                className="md:hidden"
                 onClick={onClose}
                 aria-label="Close chat history"
               >
@@ -157,12 +156,12 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
         </div>
 
         <div className="relative mt-4">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search chats"
-            className="h-10 rounded-full border-border bg-background pl-9"
+            className="h-10 pl-10"
           />
         </div>
       </div>
@@ -170,7 +169,7 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-2 p-3">
           {filteredChats.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-background/60 px-4 py-6 text-sm text-muted-foreground">
+            <div className="rounded-2xl border-2 border-dashed px-4 py-6 text-sm text-muted-foreground">
               {normalizedQuery
                 ? 'No chats match your search.'
                 : 'Start a conversation and it will appear here for this agent.'}
@@ -185,9 +184,9 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
                 <div
                   key={session.id}
                   className={cn(
-                    'group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1 rounded-2xl border transition-colors',
+                    'group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1 rounded-2xl border-2 transition-colors',
                     isActive
-                      ? 'border-primary/20 bg-sidebar-accent'
+                      ? 'border-border bg-card'
                       : 'border-transparent hover:bg-sidebar-accent/60',
                   )}
                 >
@@ -198,17 +197,17 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
                   >
                     <div
                       className={cn(
-                        'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                        'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
                         isActive
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-background text-muted-foreground',
+                          ? 'bg-sun text-ink'
+                          : 'bg-muted text-muted-foreground',
                       )}
                     >
                       <MessageSquare className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <p
-                        className="truncate pr-1 text-sm font-medium text-sidebar-foreground"
+                        className="truncate pr-1 text-sm font-extrabold text-sidebar-foreground"
                         title={chatTitle}
                       >
                         {displayTitle}
@@ -224,7 +223,7 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 rounded-full opacity-100 transition-opacity hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                      className="size-8 rounded-xl opacity-100 transition-opacity hover:text-coral-ink md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                       onClick={(event) =>
                         handleDeleteChat(session.id, displayTitle, event)
                       }

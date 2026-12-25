@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import dynamic from "next/dynamic"
-import { Loader2 } from "lucide-react"
 
+import { Robot } from "@/components/game/robot"
 import { ACCOUNTS } from "@/lib/accounts"
 import { goTo } from "@/lib/auth"
 import { loadFromBrowser } from "@/lib/data/browser"
@@ -61,8 +61,8 @@ export function WorkspaceLoader({ workspace, children }: WorkspaceLoaderProps) {
 
   if (ACCOUNTS && !loaded) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Loading" />
+      <div className="flex h-dvh items-center justify-center" role="status" aria-label="Loading">
+        <Robot seed="SlickGPT" className="size-16 animate-bob" />
       </div>
     )
   }

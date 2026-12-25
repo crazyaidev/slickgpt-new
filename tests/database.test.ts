@@ -296,6 +296,41 @@ test("the practice tables take a message once, and a report can't be judged by i
   await assert.rejects(ana("update practice_reports set verdict = 'unfair'"), /permission denied/)
 })
 
+test("nobody can flood the admin page with reports", async () => {
+  const report = (labels: object = {}) => ben("insert into practice_reports (message, labels) values ('hey', $1)", [labels])
+
+  await assert.rejects(report({ tone: "x".repeat(5000) }), /short_labels/)
+  await assert.rejects(ben("insert into practice_reports (message, labels, client_line) values ('hey', '{}', repeat('a', 2001))"), /short_client_line/)
+  for (let i = 0; i < 20; i++) await report()
+  await assert.rejects(report(), /too_many_reports/)
+  await ana("insert into practice_reports (message, labels) values ('hey', '{}')")
+})
+
+test("the numbers for the admin: different stories, everybody except admins, and only for the server", async () => {
+  const boss = "33333333-3333-4333-8333-333333333333"
+  await addAccount(boss, "Boss")
+  await signInService(`update auth.users set raw_app_meta_data = '{"role": "admin"}' where id = $1`, [boss])
+  const play = (user: string, episode: string, day: number, status = "done") =>
+    server(
+      `insert into practice_sessions (user_id, kind, episode_id, status, started_at, finished_at, local_day)
+       select $1, 'story', $2, $4, at - interval '6 minutes', at, at::date from (select now() - make_interval(days => $3) as at) x`,
+      [user, episode, day, status],
+    )
+
+  for (const day of [3, 2, 1]) await play(ANA, "dan-1", day)
+  for (const [day, story] of ["josie-1", "dan-1", "josie-2"].entries()) await play(BEN, story, 30 - day)
+  for (const story of ["josie-1", "dan-1", "josie-2"]) await play(boss, story, 1)
+  // Turned around, but the second try is still open.
+  await play(BEN, "dan-2", 0, "active")
+
+  const [numbers] = await server("select * from admin_practice_numbers()")
+  assert.deepEqual(
+    [numbers.practised_this_week, numbers.opened_third_chat, numbers.still_there_in_week_5, Number(numbers.minutes_per_chat)],
+    [2, 1, 1, 6],
+  )
+  await assert.rejects(ana("select * from admin_practice_numbers()"), /permission denied/)
+})
+
 test("the list for the admin page is for the server only", async () => {
   await assert.rejects(ana("select * from admin_list_users()"), /permission denied/)
   const found = await server("select email, role, ai_allowance_cents, total from admin_list_users('AN')")

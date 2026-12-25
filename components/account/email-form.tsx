@@ -68,7 +68,7 @@ export function EmailForm({ email }: { email: string }) {
           <Button
             type="button"
             variant="ghost"
-            className="h-12 rounded-2xl"
+            size="lg"
             disabled={busy || newAccepted}
             onClick={() => {
               setSent(false)

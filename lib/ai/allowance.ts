@@ -23,6 +23,7 @@ export class Refusal extends Error {
 export interface Person {
   id: string
   allowanceCents: number
+  timeZone: string
 }
 
 export const thisMonth = () => `${new Date().toISOString().slice(0, 7)}-01`
@@ -34,7 +35,7 @@ export async function getPerson(supabase: Supabase): Promise<Person> {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, country, accepted_at, ai_allowance_cents")
+    .select("id, country, accepted_at, ai_allowance_cents, time_zone")
     .maybeSingle()
 
   if (error && error.message !== "blocked") throw error
@@ -46,7 +47,7 @@ export async function getPerson(supabase: Supabase): Promise<Person> {
     throw new Refusal("OpenAI doesn't offer its services in your country, so the AI is switched off for you.", 403)
   }
 
-  return { id: profile.id, allowanceCents: profile.ai_allowance_cents }
+  return { id: profile.id, allowanceCents: profile.ai_allowance_cents, timeZone: profile.time_zone }
 }
 
 /**

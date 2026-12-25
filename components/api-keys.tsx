@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Eye, EyeOff, Key, Lock, Sparkles } from "lucide-react"
+import { Check, Eye, EyeOff, Key, KeyRound, Lock, Sparkles } from "lucide-react"
 
 import { AppShell } from "@/components/app-shell"
+import { Counter, Panel, PanelTitle, Tag, Tile } from "@/components/game/parts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
@@ -49,59 +50,39 @@ export function ApiKeys() {
       title="Settings"
       description="Store the keys and defaults that power your workspace."
       action={
-        <Button className="rounded-2xl px-5" onClick={handleSave}>
+        <Button onClick={handleSave}>
           Save changes
         </Button>
       }
     >
       <div className="space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/80 p-6 shadow-[0_20px_80px_-52px_rgba(0,0,0,0.65)] backdrop-blur md:p-8">
+        <Panel>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                Workspace configuration
-              </div>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Keep configuration simple and close to the chat experience.
+              <Tag tone="coral">
+                <Sparkles />
+                Before you start
+              </Tag>
+              <h2 className="mt-3 font-display text-2xl leading-tight md:text-3xl">
+                One key opens every door: your OpenAI key.
               </h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
-                Keys are stored in the browser for this workspace, so setup stays
-                local and fast while you iterate on assistants.
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Keys are stored in this browser only.
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
-                  Configured
-                </p>
-                <p className="mt-2 text-2xl font-semibold">{configuredCount}</p>
-                <p className="text-sm text-muted-foreground">Keys saved locally</p>
-              </div>
-              <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
-                  Required
-                </p>
-                <p className="mt-2 text-2xl font-semibold">
-                  {openaiKey ? "Ready" : "OpenAI"}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Needed for every chat
-                </p>
-              </div>
-              <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
-                  Security
-                </p>
-                <p className="mt-2 text-2xl font-semibold">Local</p>
-                <p className="text-sm text-muted-foreground">
-                  Stored in browser storage
-                </p>
-              </div>
+              <Counter icon={KeyRound} tone="sun" value={configuredCount} label="Keys saved" />
+              <Counter
+                icon={Check}
+                tone={openaiKey ? "mint" : "coral"}
+                value={openaiKey ? "Ready" : "OpenAI"}
+                label="Needed for every chat"
+              />
+              <Counter icon={Lock} tone="grape" value="Local" label="Kept in this browser" />
             </div>
           </div>
-        </section>
+        </Panel>
 
         <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-4">
@@ -142,41 +123,38 @@ export function ApiKeys() {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-[2rem] border border-border/70 bg-card/80 p-6 backdrop-blur">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Lock className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-semibold">How this is stored</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Keys in this app are persisted in browser storage so the
-                interface can stay responsive without a separate backend config
-                flow.
+            <Panel>
+              <Tile icon={Lock} tone="grape" />
+              <PanelTitle className="mt-4">How this is stored</PanelTitle>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Your keys stay in this browser&apos;s storage. The app has no
+                server that keeps them.
               </p>
-            </div>
+            </Panel>
 
-            <div className="rounded-[2rem] border border-border/70 bg-card/80 p-6 backdrop-blur">
-              <h3 className="text-lg font-semibold">Recommended order</h3>
+            <Panel>
+              <PanelTitle>Recommended order</PanelTitle>
               <div className="mt-4 space-y-3">
-                <div className="rounded-[1.35rem] border border-border/70 bg-background/60 p-4">
-                  <p className="font-medium">1. Add OpenAI first</p>
+                <div className="rounded-2xl border-2 bg-field p-4">
+                  <p className="font-extrabold">1. Add OpenAI first</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Every assistant needs it to answer.
                   </p>
                 </div>
-                <div className="rounded-[1.35rem] border border-border/70 bg-background/60 p-4">
-                  <p className="font-medium">2. Create an assistant</p>
+                <div className="rounded-2xl border-2 bg-field p-4">
+                  <p className="font-extrabold">2. Create an assistant</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Separate different workflows into dedicated prompts.
                   </p>
                 </div>
-                <div className="rounded-[1.35rem] border border-border/70 bg-background/60 p-4">
-                  <p className="font-medium">3. Add knowledge when needed</p>
+                <div className="rounded-2xl border-2 bg-field p-4">
+                  <p className="font-extrabold">3. Add knowledge when needed</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Bring in portfolio pieces, notes, or reference docs later.
                   </p>
                 </div>
               </div>
-            </div>
+            </Panel>
           </div>
         </div>
       </div>
@@ -208,21 +186,19 @@ function KeyFieldCard({
   isConfigured,
 }: KeyFieldCardProps) {
   return (
-    <div className="rounded-[2rem] border border-border/70 bg-card/80 p-6 backdrop-blur">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Key className="h-5 w-5" />
-          </div>
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+    <Panel>
+      <div className="flex items-start gap-4">
+        <Tile icon={Key} tone={isConfigured ? "mint" : "sun"} />
+        <div className="min-w-0 flex-1">
+          <PanelTitle>{title}</PanelTitle>
+          <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">
             {description}{" "}
             {href ? (
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary hover:underline"
+                className="font-extrabold text-sky-ink hover:underline"
               >
                 Learn more
               </a>
@@ -231,27 +207,27 @@ function KeyFieldCard({
         </div>
 
         {isConfigured ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            <Check className="h-3.5 w-3.5" />
+          <Tag tone="mint">
+            <Check />
             Configured
-          </div>
+          </Tag>
         ) : null}
       </div>
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-4 flex gap-3">
         <div className="relative flex-1">
           <Input
             type={showValue ? "text" : "password"}
             placeholder={placeholder}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="h-12 rounded-2xl border-border/70 bg-background/60 pr-12"
+            className="h-12 pr-14"
           />
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-xl"
+            className="absolute right-2 top-1/2 size-9 -translate-y-1/2 rounded-xl"
             onClick={onToggleShow}
             aria-label={showValue ? "Hide key" : "Show key"}
           >
@@ -259,6 +235,6 @@ function KeyFieldCard({
           </Button>
         </div>
       </div>
-    </div>
+    </Panel>
   )
 }

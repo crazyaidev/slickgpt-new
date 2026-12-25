@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { ModelSelect } from "@/components/agents/model-select"
+import { Tag } from "@/components/game/parts"
+import { Robot } from "@/components/game/robot"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -100,25 +102,28 @@ export function CreateAgentDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-2xl">
-          <Plus className="mr-2 h-4 w-4" />
+        <Button>
+          <Plus className="h-4 w-4" />
           Create Agent
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto rounded-[2rem] border-border/70 bg-background/95 p-0 shadow-[0_30px_90px_-56px_rgba(0,0,0,0.85)]">
-        <DialogHeader className="border-b border-border/70 px-6 py-6">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5" />
-            New assistant
+      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+        <DialogHeader className="flex-row items-center gap-4 border-b-2 px-6 py-6 text-left">
+          <Robot seed={name.trim() || "new"} className="size-16" />
+          <div className="min-w-0 space-y-1.5">
+            <Tag tone="sky">
+              <Sparkles />
+              New assistant
+            </Tag>
+            <DialogTitle className="text-2xl">Create a new assistant</DialogTitle>
+            <DialogDescription>
+              Build a focused assistant with its own prompt, tools, and knowledge.
+            </DialogDescription>
           </div>
-          <DialogTitle className="text-2xl">Create a new assistant</DialogTitle>
-          <DialogDescription>
-            Build a focused assistant with its own prompt, tools, and knowledge.
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 px-6 py-6">
-          <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
+        <div className="space-y-6 px-6 py-6">
+          <div className="space-y-2">
             <Label htmlFor="agent-name">Freelancer Name</Label>
             <Input
               id="agent-name"
@@ -126,22 +131,21 @@ export function CreateAgentDialog() {
               maxLength={200}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-12 rounded-2xl border-border/70 bg-background/60"
             />
           </div>
 
-          <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
+          <div className="space-y-2">
             <Label htmlFor="model">OpenAI Model</Label>
             <ModelSelect
               id="model"
               value={model}
               onChange={setModel}
-              className="h-12 rounded-2xl border-border/70 bg-background/60"
+              className="w-full"
             />
             <p className="text-xs text-muted-foreground">{currentModel(model).hint}</p>
           </div>
 
-          <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
+          <div className="space-y-2">
             <Label htmlFor="system-prompt">System Prompt</Label>
             <Textarea
               id="system-prompt"
@@ -149,14 +153,13 @@ export function CreateAgentDialog() {
               value={systemPrompt}
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={6}
-              className="rounded-[1.5rem] border-border/70 bg-background/60"
             />
             <p className="text-xs text-muted-foreground">
               Define this agent&apos;s personality, expertise, and how they should respond to clients.
             </p>
           </div>
 
-          <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
+          <div className="space-y-2">
             <Label htmlFor="temperature">Temperature: {temperature.toFixed(1)}</Label>
             <Slider
               id="temperature"
@@ -171,13 +174,13 @@ export function CreateAgentDialog() {
             </p>
           </div>
 
-          <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
+          <div className="space-y-2">
             <Label htmlFor="knowledge-base">Knowledge Base (Optional)</Label>
             <Select
               value={knowledgeBaseId || "none"}
               onValueChange={(v) => setKnowledgeBaseId(v === "none" ? null : v)}
             >
-              <SelectTrigger id="knowledge-base" className="h-12 rounded-2xl border-border/70 bg-background/60">
+              <SelectTrigger id="knowledge-base" className="w-full">
                 <SelectValue placeholder="Select a knowledge base" />
               </SelectTrigger>
               <SelectContent>
@@ -194,8 +197,8 @@ export function CreateAgentDialog() {
             </p>
           </div>
 
-          <div className="space-y-4 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
-            <div className="flex items-center justify-between">
+          <div className="space-y-4 rounded-2xl border-2 bg-field p-4">
+            <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <Label htmlFor="enable-file-upload">Enable File Upload</Label>
                 <p className="text-sm text-muted-foreground">Allow uploading files in chat (coming soon)</p>
@@ -203,7 +206,7 @@ export function CreateAgentDialog() {
               <Switch id="enable-file-upload" checked={enableFileUpload} onCheckedChange={setEnableFileUpload} />
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <Label htmlFor="enable-web-search">Enable Web Search</Label>
                 <p className="text-sm text-muted-foreground">Adds a Web button to the chat. OpenAI charges about 1 cent per search.</p>
@@ -213,11 +216,11 @@ export function CreateAgentDialog() {
           </div>
         </div>
 
-        <DialogFooter className="border-t border-border/70 px-6 py-5">
-          <Button variant="outline" className="rounded-2xl border-border/70 bg-transparent" onClick={() => setOpen(false)}>
+        <DialogFooter className="border-t-2 px-6 py-5">
+          <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button className="rounded-2xl px-5" onClick={handleCreate} disabled={isSaving}>
+          <Button onClick={handleCreate} disabled={isSaving}>
             Create Agent
           </Button>
         </DialogFooter>

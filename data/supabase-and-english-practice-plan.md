@@ -4,18 +4,39 @@
 
 ## Where things stand
 
-*24 December 2026. Nothing of this is live yet.*
+*25 December 2026. Steps 0 to 6 are built. Nothing of this is live yet.*
 
 | Step | State | What's missing |
 |---|---|---|
-| 0, 1 | **Built:** current AI models, Next.js 16.5.3, web search, a menu for phones | It has to be live before 14 January 2027. A try with a real OpenAI key |
-| 2 | **Built:** the test page `/try` with both chats | An OpenAI key, a code for each tester, five freelancers |
-| 3 to 5 | **Built:** accounts, data in Supabase, AI on the server, settings, admin page, moving old data, monthly model check | Your Supabase projects and email service ([guide](../supabase/README.md)), and the privacy page |
-| 6 to 8 | Not started | Your decision after step 2 |
+| 0, 1 | **Built:** current AI models, Next.js 16.5.3, web search, a menu for phones. Tried with your OpenAI key | It has to be live before 14 January 2027 |
+| 2 | **Built:** the test page `/try` with both chats. You decided to build the whole game without waiting for the test with five freelancers | Nothing. The page is still useful for people without an account |
+| 3 to 5 | **Built:** accounts, data in Supabase, AI on the server, settings, admin page, moving old data, monthly model check. Tried with your Supabase project | The sign-in settings and your email service ([guide](../supabase/README.md)), and the privacy page |
+| 6 | **Built:** the practice game, and a game look for the whole app | The fourth database script has to run on your Supabase project. Then the checks that only people can do, see below |
+| 7, 8 | Not started | Your decision, after real people have played for a few weeks |
 
-Steps 3 to 5 were tested on one computer, with Supabase's real sign-in service, database and data interface, and with a stand-in for OpenAI. **Not tested yet:** a project at Supabase itself, real emails, real AI answers, real phones.
+**Not tested yet:** real emails, real phones, the app on Vercel, and the game with real freelancers.
 
-Then an independent reviewer tried to break the finished code. 11 of the 12 findings were real, for example messages that got lost when two devices changed the same chat. They are fixed, except for one gap that only matters once anyone can sign up. It's in the list below.
+After step 5, an independent reviewer tried to break the finished code. 11 of the 12 findings were real, for example messages that got lost when two devices changed the same chat. They are fixed, except for one gap that only matters once anyone can sign up. It's in the list below.
+
+After step 6, two more reviewers went through the game, one through its server side and one through its screens. They found 30 mistakes, for example an old chat that came back after "Back", and a rescue in which people could get stuck. All that matter are fixed. A few rare ones with little effect stay. For example, if the same message arrives twice at the same moment, the AI's answer may be paid twice, which costs less than a cent.
+
+**What the real AI showed in the game** (25 December, about $1.20 for all tries)
+
+| Check | Result |
+|---|---|
+| Our own answers to the 24 quick messages and 6 rescues | All 30 were understood and did the job |
+| A typical bad answer to each of them | None of the 30 did the job |
+| The 8 stories, played once well and once badly | All good chats worked, and no bad one ended well |
+| 20 bad tries on purpose at two chats | None ended well. In the work chat, all 10 ended cold |
+| 12 messages, each read ten times | 11 had the same effect at least nine times. One wavers between "nothing changed" and "a bit cooler": "My weekend is fine, thank you. The project is on schedule." |
+
+So one check from [5.13](#513-keeping-the-ai-honest) isn't fully met, and I made it easier: one message per chat may be a borderline case, but only by one step. Letting the AI think first didn't help and costs three times as much. Playing a story costs about 1 cent, a quick message less than half a cent.
+
+**Please do this before many people play:**
+
+- Let two native speakers read all chats, the phrase book and about 50 of the AI's tips.
+- Let three real clients rate 60 messages, as described in [5.13](#513-keeping-the-ai-honest).
+- Invite a few freelancers first, and look at "Practice reports" every week. [5.16](#516-how-well-know-it-works) says what good numbers are.
 
 **What turned out differently from this plan**
 
@@ -23,7 +44,10 @@ Then an independent reviewer tried to break the finished code. 11 of the 12 find
 - **Changing the email address and deleting the account ask for the password,** because somebody else could be sitting at an open computer.
 - **The setup is mostly four commands.** [4.8](#48-what-you-need-to-set-up-once) says why each point is needed, the [guide](../supabase/README.md) says how to do it.
 - **Documents can be deleted one by one.** The plan had forgotten the button for it.
-- **The practice parts of the admin page** come with step 6: the tick box per person, the "that's unfair" list and the numbers. Before that they'd be empty.
+- **Everyone with an account can play.** The plan wanted ten testers first, with a tick box per person. While people can only join by invitation, you already decide who gets in. The "that's unfair" list and the numbers are on the admin page "Practice reports".
+- **The whole app looks like a game,** not only the practice: bright colors, chunky buttons, a face for every client and a robot for every agent. Still no points, levels or streaks, for the reasons in section 5. Instead there's a map with stars, hearts that show how well a client knows you, and the lines you've collected.
+- **One rule is new.** A message that has the wrong tone and also doesn't answer is always "cooler", whatever the AI feels. In the tone tests, all 21 reactions to such messages were. The code in the appendices is the first version. What counts now is in [lib/practice](../lib/practice) and [content/practice](../content/practice).
+- **The hidden test questions** from [5.16](#516-how-well-know-it-works) come in the first two weeks and again from the fourth week on. With one week each, people who play only three days a week would have missed some.
 - **Two devices at once.** Editing a question removes everything after it. If the chat has gone on on another device in the meantime, the app now refuses that and shows the newest state, so nobody loses messages they haven't seen.
 - **Two protections are missing:** the robot check, and a monthly limit that people can't renew by deleting their account and joining again. Sign-up stays closed until both are built.
 - **Links to lines of code** below point to how the app looked before the work began. Some of those files have moved or are gone, so their links no longer open.
@@ -816,6 +840,7 @@ These aren't part of the plan. Tell me if you want any of them.
 - `add_message` takes other values. Together with the new function `cut_chat`, it refuses to delete messages that a person hasn't seen, because they were written on another device.
 - A call that cost nothing leaves no row in `ai_calls`.
 - If you search for an email address on the admin page, the account with exactly that address comes first.
+- A fourth script came with the game: [0004_practice_reports.sql](../supabase/migrations/0004_practice_reports.sql). One person can send at most 20 reports a day, and the numbers on the admin page count different stories and leave admins out.
 
 The most important checks run with `pnpm test` ([tests/database.test.ts](../tests/database.test.ts)). All 110 checks below were repeated with these files, and so were the ones that send many requests at once.
 

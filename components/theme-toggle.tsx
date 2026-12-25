@@ -1,31 +1,37 @@
 "use client"
 
 import { Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
 
+import { cn } from "@/lib/utils"
+
+/** Day or night. */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark")
+  const { resolvedTheme, setTheme } = useTheme()
+  const [isReady, setReady] = useState(false)
 
-  useEffect(() => {
-    const root = document.documentElement
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null
-    const initialTheme = savedTheme || "dark"
-    setTheme(initialTheme)
-    root.classList.toggle("dark", initialTheme === "dark")
-  }, [])
+  useEffect(() => setReady(true), [])
 
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light"
-    setTheme(newTheme)
-    document.documentElement.classList.toggle("dark", newTheme === "dark")
-    localStorage.setItem("theme", newTheme)
-  }
+  // The server doesn't know what was chosen, so the button starts with night, like the app.
+  const isNight = !isReady || resolvedTheme !== "light"
+  const Icon = isNight ? Moon : Sun
 
   return (
-    <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-md">
-      {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+    <button
+      type="button"
+      onClick={() => setTheme(isNight ? "light" : "dark")}
+      className="flex h-9 w-16 shrink-0 items-center rounded-full border-2 border-input bg-field p-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+    >
+      <span
+        className={cn(
+          "flex size-7 items-center justify-center rounded-full text-ink transition-transform",
+          isNight ? "translate-x-7 bg-grape" : "bg-sun",
+        )}
+      >
+        <Icon className="size-4" strokeWidth={2.5} aria-hidden />
+      </span>
       <span className="sr-only">Toggle theme</span>
-    </Button>
+    </button>
   )
 }

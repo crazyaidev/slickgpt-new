@@ -6,8 +6,7 @@ import { notFound } from "next/navigation"
 import { ACCOUNTS } from "@/lib/accounts"
 
 // Fill these in before anyone gets an account, and have a lawyer read the page once. While something in [brackets] is
-// left, the page says that it is a draft. When English practice opens, add what it stores and that you read what
-// people send you with "That's unfair".
+// left, the page says that it is a draft.
 const OWNER = "[Your name or company, and postal address]"
 const CONTACT = "[Your email address]"
 const DATABASE_REGION = "[Region of your Supabase project]"
@@ -20,7 +19,7 @@ export const metadata: Metadata = { title: "Privacy" }
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-3">
-    <h2 className="text-xl font-semibold">{title}</h2>
+    <h2 className="font-display text-xl">{title}</h2>
     {children}
   </section>
 )
@@ -29,14 +28,14 @@ export default function PrivacyPage() {
   if (!ACCOUNTS) notFound()
 
   return (
-    <main className="mx-auto min-h-dvh max-w-2xl space-y-8 px-5 py-12 leading-7 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+    <main className="mx-auto min-h-dvh max-w-2xl space-y-8 bg-background px-5 py-12 leading-7 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
       <header className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
+        <h1 className="font-display text-4xl">Privacy</h1>
         <p className="text-muted-foreground">
           What this app stores about you, who gets it, and how you delete it. Last changed: {LAST_CHANGED}
         </p>
         {isDraft ? (
-          <p role="note" className="rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3">
+          <p role="note" className="rounded-2xl border-2 border-coral bg-coral-soft px-4 py-3">
             This page is a draft. Everything in [brackets] still has to be filled in.
           </p>
         ) : null}
@@ -58,6 +57,10 @@ export default function PrivacyPage() {
             <strong>What you make in the app:</strong> your agents, chats and documents.
           </li>
           <li>
+            <strong>Your English practice:</strong> your chats with the invented clients, how they went, what a client
+            remembers from them, the lines you keep, and your practice settings.
+          </li>
+          <li>
             <strong>How much AI you use:</strong> the time, the purpose and the cost of every request.
           </li>
           <li>
@@ -71,7 +74,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>OpenAI</strong> (USA) writes the answers. For that it gets your message, the earlier messages of the
-            same chat, the instructions of your agent, and your documents if you ask about them. It doesn&apos;t get your
+            same chat, the instructions of your agent, and your documents if you ask about them. In the English practice it
+            plays the clients, and gets what you write to them and what they remember. It doesn&apos;t get your
             name or email address, unless they are in a text. It gets a code instead, so that it can block a single person
             who breaks its rules. OpenAI keeps a copy for up to 30 days to check for abuse, in special cases longer,
             and doesn&apos;t train its AI with it.
@@ -93,6 +97,11 @@ export default function PrivacyPage() {
           You. The people who run the app see your name, your email address, when you joined and last signed in, and how
           much AI you use. The app never shows them your agents, chats or documents. Whoever looks after the database could
           open them there. We only do that if we have to fix a problem.
+        </p>
+        <p>
+          The same goes for your English practice, with one exception: if you tap “That&apos;s unfair” after a chat, we get the
+          message you choose, what the client said about it, how the AI judged it, and your note. We read it without your
+          name. We also see how many people practice, as numbers.
         </p>
       </Section>
 

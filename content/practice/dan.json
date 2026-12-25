@@ -11,5 +11,13 @@
     "says": ["oh man. im so sorry", "dont worry about work"],
     "flip": [["Dan", "my web dev is having a rough time"], ["Sam", "oh no. anything we can do"], ["Dan", "said not to worry about work"]],
     "result": { "agreedOn": "nothing, and that's fine", "feelsNow": "on your side" }
+  },
+  "moods": {
+    "warm": "in a good mood",
+    "fine": "OK with it",
+    "gave": "happy. He will ask again",
+    "promised": "happy, until he finds out",
+    "rude": "annoyed",
+    "cool": "still waiting for a real answer"
   }
 }

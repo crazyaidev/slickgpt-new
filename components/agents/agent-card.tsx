@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { Robot } from "@/components/game/robot"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -22,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Bot, Database, Edit, MessageSquare, Search, Trash2 } from "lucide-react"
+import { Database, Edit, MessageSquare, Search, Trash2 } from "lucide-react"
 import type { Agent } from "@/lib/types"
 import { useStore } from "@/lib/store"
 import { useSave } from "@/hooks/use-save"
@@ -58,17 +59,15 @@ export function AgentCard({ agent }: AgentCardProps) {
 
   return (
     <>
-      <Card className="h-full min-h-64 gap-0 py-0 transition-shadow hover:shadow-md">
+      <Card className="h-full min-h-64 gap-0 py-0">
         <CardHeader className="gap-3 px-5 pb-4 pt-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Bot className="h-5 w-5 text-primary" />
-            </div>
+          <div className="flex items-center gap-4">
+            <Robot seed={agent.id} className="size-16" />
             <div className="min-w-0 flex-1 space-y-1">
-              <CardTitle className="break-words text-base leading-snug whitespace-normal">
+              <CardTitle className="wrap-anywhere whitespace-normal">
                 {agent.name}
               </CardTitle>
-              <CardDescription className="text-xs">
+              <CardDescription className="text-xs font-bold">
                 {agent.model}
               </CardDescription>
             </div>
@@ -82,19 +81,19 @@ export function AgentCard({ agent }: AgentCardProps) {
 
           <div className="flex flex-wrap gap-2">
             {knowledgeBase ? (
-              <Badge variant="secondary" className="gap-1 text-[11px]">
+              <Badge variant="grape">
                 <Database className="h-3 w-3" />
                 {knowledgeBase.name}
               </Badge>
             ) : null}
             {agent.enableWebSearch ? (
-              <Badge variant="secondary" className="gap-1 text-[11px]">
+              <Badge variant="sky">
                 <Search className="h-3 w-3" />
                 Web Search
               </Badge>
             ) : null}
             {agent.enableFileUpload ? (
-              <Badge variant="secondary" className="text-[11px]">
+              <Badge variant="secondary">
                 File Upload
               </Badge>
             ) : null}

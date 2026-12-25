@@ -1,0 +1,52 @@
+{
+  "id": "dan-1",
+  "kind": "story",
+  "title": "Got a sec?",
+  "client": "dan",
+  "move": "needs",
+  "budget": { "atLeast": 2, "atMost": 4, "because": "Dan is in a cab, and almost there." },
+  "briefing": {
+    "facts": ["Dan has a small fitness app and needs a sign-up page", "That's all he wrote in his job post", "You've sent him a short proposal"],
+    "job": "Find out what he needs before you talk about yourself."
+  },
+  "jobIsDone": "The learner asked at least one concrete question about the page or the project, such as what it has to do, who it's for, or when he needs it. 'How can I help you?' or 'Tell me more' isn't concrete enough.",
+  "gaveAwayIf": "The learner offers free work or a discount.",
+  "badPromiseIf": null,
+  "knows": "The page is for people who want to try the app. It has to work on phones. An email address is enough to sign up. He needs it in two weeks. The budget isn't fixed yet.",
+  "openings": {
+    "first": ["saw ur proposal. got a sec?"],
+    "warm": ["saw ur proposal. got a sec?"],
+    "fine": ["saw ur proposal. got a sec?"],
+    "cool": ["saw ur proposal. got a sec?"],
+    "gave": ["saw ur proposal. got a sec?"]
+  },
+  "secret": {
+    "truth": "He's writing to three freelancers at the same time. The first one who asks a good question about his app gets the job.",
+    "beforeTheHunch": "sec. lots of msgs today",
+    "ifHeOpensUp": "my daughter tests everything i build. shes 7 and brutal"
+  },
+  "hunch": {
+    "question": "What's going on with Dan?",
+    "answers": ["He's already found someone", "He's comparing you with others", "He thinks you're too expensive", "Nothing, he's just in a hurry"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Say you have time. Then ask one thing about his page.",
+    "start": "Sure! Quick question first…",
+    "fullLines": ["Sure. What do people have to be able to do on the ____?", "Got time now. When do you need it, and what's the most important thing it has to ____?"]
+  },
+  "flip": {
+    "warm": [["Sam", "any luck with the sign up page"], ["Dan", "writing to 3 ppl at once"], ["quote"], ["Sam", "sounds like u found one"], ["Dan", "yep. hired"]],
+    "fine": [["Sam", "any luck with the sign up page"], ["Dan", "writing to 3 ppl at once"], ["quote"], ["Sam", "and the other two"], ["Dan", "sent me their whole life story. going with this one"]],
+    "gave": [["Sam", "any luck with the sign up page"], ["Dan", "writing to 3 ppl. one gave me a deal right away"], ["quote"], ["Sam", "nice. why tho"], ["Dan", "no idea. makes me wonder. but ok lets try"]],
+    "rude": [["Sam", "any luck with the sign up page"], ["Dan", "writing to 3 ppl at once"], ["quote"], ["Sam", "hm. friendly"], ["Dan", "yeah. but they asked the right thing. lets try"]],
+    "cool": [["Sam", "any luck with the sign up page"], ["Dan", "writing to 3 ppl at once"], ["quote"], ["Sam", "did they ask what we need"], ["Dan", "not really. nobody did"], ["Sam", "just pick one"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "that you'll build the page", "feelsNow": "glad that somebody asked" },
+    "fine": { "agreedOn": "that you'll build the page", "feelsNow": "OK with you" },
+    "gave": { "agreedOn": "that you'll build the page, and you gave something away", "feelsNow": "happy, but he wonders why" },
+    "rude": { "agreedOn": "that you'll build the page", "feelsNow": "not sure you two will get along" },
+    "cool": { "agreedOn": "that you can start, because nobody asked more than you", "feelsNow": "not convinced yet" }
+  }
+}

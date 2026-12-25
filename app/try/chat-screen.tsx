@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUp, Lightbulb } from "lucide-react"
 
+import { Bubble, ClientLine, Typing } from "@/components/practice/bubble"
+import { Face } from "@/components/practice/face"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { FlipResult, LastTime, MessageResult } from "@/lib/practice/play"
-import { askServer, Bubble, ExplainedBubble } from "./parts"
+import { askServer } from "./parts"
 import type { ChatId, PlayedChat, Try } from "./record"
 
 interface ChatScreenProps {
@@ -99,37 +101,39 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
     })
 
   return (
-    <main className="fixed inset-0 flex h-dvh flex-col bg-background text-foreground">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={onLeave} aria-label="Back to the inbox">
+    <main className="board fixed inset-0 flex h-dvh flex-col text-foreground low:block low:overflow-y-auto">
+      <header className="flex h-16 shrink-0 items-center gap-2 border-b-2 bg-card px-2">
+        <Button variant="ghost" size="icon" onClick={onLeave} aria-label="Back to the inbox">
           <ArrowLeft className="h-4 w-4" />
         </Button>
+        <Face who={opened.client} />
         <div>
-          <h1 className="text-sm font-semibold">{opened.client}</h1>
-          <p className="text-xs text-muted-foreground">{over ? "offline" : sending ? "typing…" : "online"}</p>
+          <h1 className="font-display text-lg leading-tight">{opened.client}</h1>
+          <p className="text-xs font-bold text-muted-foreground">{over ? "offline" : sending ? "typing…" : "online"}</p>
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-2 px-4 py-4" aria-live="polite">
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-3 px-4 py-4" aria-live="polite">
           <p className="pb-2 text-center text-xs text-muted-foreground">
             Tap a message from {opened.client} to read it in plain English.
           </p>
 
           {opened.opening.map((line, index) => (
-            <ExplainedBubble key={index} text={line} meaning={chat.plain[line]} onAsk={onExplain} />
+            <ClientLine key={index} text={line} meaning={chat.plain[line]} onAsk={onExplain} />
           ))}
 
           {turns.map((turn, index) => (
-            <div key={index} className="flex flex-col gap-2">
+            <div key={index} className="flex flex-col gap-3">
               <Bubble mine>{turn.text}</Bubble>
               {turn.reply.map((line, number) => (
-                <ExplainedBubble key={number} text={line} meaning={chat.plain[line]} onAsk={onExplain} />
+                <ClientLine key={number} text={line} meaning={chat.plain[line]} onAsk={onExplain} />
               ))}
             </div>
           ))}
 
           {sending && text ? <Bubble mine>{text}</Bubble> : null}
+          {sending ? <Typing /> : null}
 
           {wentBack && turns.length === kept && !sending ? (
             <p className="pt-2 text-center text-sm text-muted-foreground">
@@ -141,26 +145,26 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
         </div>
       </div>
 
-      <footer className="shrink-0 border-t border-border bg-card">
+      <footer className="shrink-0 border-t-2 bg-card">
         <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-3">
           {error ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-sm font-bold text-coral-ink">
               {error}
             </p>
           ) : null}
 
           {over ? (
-            <Button className="h-12 w-full rounded-2xl text-base" onClick={turnTheScreen} disabled={!!busy}>
+            <Button size="lg" className="w-full" onClick={turnTheScreen} disabled={!!busy}>
               {busy ? `${opened.client} is writing to a friend…` : `See what ${opened.client} really thought`}
             </Button>
           ) : guessing ? (
             <div className="space-y-2">
-              <p className="font-medium">{opened.question}</p>
+              <p className="font-display text-lg">{opened.question}</p>
               {opened.answers.map((answer, index) => (
                 <Button
                   key={answer}
                   variant="outline"
-                  className="h-auto w-full justify-start whitespace-normal rounded-2xl px-4 py-2.5 text-left"
+                  className="h-auto w-full justify-start whitespace-normal px-4 py-2.5 text-left"
                   onClick={() => {
                     onChange({ guess: index })
                     readyAt.current = Date.now()
@@ -174,7 +178,7 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
             <>
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1 text-xs leading-5 text-muted-foreground">
-                  <p className="font-medium text-foreground">{opened.job}</p>
+                  <p className="text-sm font-extrabold text-foreground">{opened.job}</p>
                   <ul className="list-disc pl-4">
                     {[...opened.facts, opened.because].map((fact) => (
                       <li key={fact}>{fact}</li>
@@ -184,7 +188,6 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
                 <Button
                   variant={needsHelp ? "default" : "outline"}
                   size="sm"
-                  className="rounded-full"
                   onClick={showHint}
                   disabled={!!busy || (hintShown && hints.length >= HINTS)}
                 >
@@ -196,7 +199,7 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
               {latest?.hunchNext ? <p className="text-sm">One last message to {opened.client}:</p> : null}
 
               {hintShown && hints.length > 0 ? (
-                <p className="whitespace-pre-line rounded-2xl bg-secondary px-4 py-2.5 text-sm">
+                <p className="whitespace-pre-line rounded-2xl bg-sky-soft px-4 py-2.5 text-sm font-semibold text-sky-ink">
                   {hints[hints.length - 1]}
                 </p>
               ) : null}
@@ -223,16 +226,15 @@ export function ChatScreen({ code, id, chat, last, onChange, onExplain, onLeave 
                   maxLength={600}
                   rows={1}
                   disabled={sending}
-                  className="max-h-36 min-h-11 flex-1 resize-none rounded-2xl"
+                  className="max-h-36 min-h-12 flex-1 resize-none"
                 />
                 <Button
                   type="submit"
-                  size="icon"
-                  className="size-11 rounded-full"
+                  size="icon-lg"
                   disabled={!!busy || !text}
                   aria-label="Send"
                 >
-                  <ArrowUp className="h-4 w-4" />
+                  <ArrowUp className="size-5" strokeWidth={3} />
                 </Button>
               </form>
             </>

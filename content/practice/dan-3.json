@@ -1,6 +1,7 @@
 {
   "id": "dan-3",
   "kind": "story",
+  "title": "Saturday game",
   "client": "dan",
   "move": "interest",
   "smallTalk": true,

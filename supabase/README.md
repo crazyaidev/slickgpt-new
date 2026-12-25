@@ -66,6 +66,7 @@ As long as "Production" doesn't have the first two settings, the live app stays 
 
 - Invite a second address of yours, and join with it on a phone.
 - Write a message, and reload the page.
+- Open "English practice", and play the first story to the end.
 - As admin, set that account's limit to $0. Its next message is refused. Set it back.
 - Open `/admin/users` with that account. For it, the page must not exist.
 - As admin, block the account. It's out at its next click. Unblock it.
@@ -91,7 +92,7 @@ Then set `enable_signup` in [config.toml](./config.toml) to `true`, and run `npx
 
 ## When the database changes
 
-1. Add a new file to [migrations](./migrations), such as `0004_something.sql`. Never change a file that has already run.
+1. Add a new file to [migrations](./migrations), such as `0005_something.sql`. Never change a file that has already run.
 2. Run `pnpm test`. [One of the tests](../tests/database.test.ts) runs all the files and then tries to get at other people's data. It also fails if a new table is open to everybody.
 3. Run `npx supabase@3 db push --remote`, first for the project for trying things out.
 4. Run `pnpm db:types`, so that the app knows the new columns.

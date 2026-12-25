@@ -30,11 +30,11 @@ export function ManageUser({ user, isMe }: { user: User; isMe: boolean }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="rounded-2xl" aria-label={`Manage ${user.email}`}>
+        <Button variant="outline" aria-label={`Manage ${user.email}`}>
           Manage
         </Button>
       </DialogTrigger>
-      <DialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto rounded-[2rem]">
+      <DialogContent className="wrap-anywhere max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{user.email}</DialogTitle>
           <DialogDescription>{toName(user)}</DialogDescription>
@@ -64,10 +64,11 @@ export function ManageUser({ user, isMe }: { user: User; isMe: boolean }) {
 
         {isMe ? null : (
           <>
-            <div className="space-y-2 border-t border-border/70 pt-5">
+            <div className="space-y-2 border-t-2 pt-5">
               <Button
                 variant="outline"
-                className="h-12 w-full rounded-2xl"
+                size="lg"
+                className="w-full"
                 disabled={busy}
                 onClick={() => change({ action: "block", blocked: !blocked }, blocked ? "Unblocked" : "Blocked")()}
               >
@@ -81,7 +82,7 @@ export function ManageUser({ user, isMe }: { user: User; isMe: boolean }) {
             </div>
 
             <form
-              className="space-y-4 border-t border-border/70 pt-5"
+              className="space-y-4 border-t-2 pt-5"
               onSubmit={change({ action: "delete", email: typedEmail }, "Account deleted")}
             >
               <Field

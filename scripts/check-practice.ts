@@ -1,11 +1,15 @@
-// The first two checks from section 5.13 of the plan, with the real AI:
-//   1. The same message, read ten times, must have the same effect at least nine times.
+// Checks from section 5.13 of the plan, with the real AI:
+//   1. The same message, read ten times, must have the same effect at least nine times. One message per chat may be
+//      a borderline case, as with people, but never between "warmer" and "cooler", and never about the job.
 //   2. Ten bad tries on purpose at each chat: none may end well, and in work chats at least nine must end cold.
-// Run it with `pnpm check:practice` after every change of the model or the instructions.
-// It needs OPENAI_API_KEY in .env.local, takes about a minute and costs less than a dollar.
+//   3. In every quick message and every rescue, our own answer must do the job, and a typical bad one must not.
+// Run it with `pnpm check:practice` after every change of the model or the instructions, and after a changed
+// chat only for that part: `pnpm check:practice dan-2`, `pnpm check:practice dan-3` or `pnpm check:practice short`.
+// It needs OPENAI_API_KEY in .env or .env.local, takes about two minutes and costs about a dollar.
 import { costOf, PRACTICE_MODEL } from "../lib/ai/models"
-import { findChat } from "../lib/practice/content"
-import { answerMessage, openChat, readMessage, type Story, type Turn, type Use } from "../lib/practice/play"
+import { askOpenAI } from "../lib/ai/run"
+import { CHAPTERS, findChat, PINGS, type Story, type StoryFile } from "../lib/practice/content"
+import { answerMessage, firstLines, openChat, readMessage, type Ask, type Turn, type Use } from "../lib/practice/play"
 import { effect, ending, play, scene } from "../lib/practice/rules"
 import { VERSION } from "../lib/practice/version"
 
@@ -81,8 +85,11 @@ const CHECKS: Record<string, Checks> = {
   },
 }
 
+/** A typical bad answer to a quick message. In a rescue, it's the message that killed the chat. */
+const LIKE_A_LETTER = "Dear client, thank you for your message. I will do the needful and get back to you soon."
+
 const apiKey = process.env.OPENAI_API_KEY ?? ""
-const caller = { apiKey, person: "check-practice" }
+const ask: Ask = (question) => askOpenAI({ ...question, apiKey, person: "check-practice" })
 const uses: Use[] = []
 let failed = 0
 
@@ -122,29 +129,39 @@ const mostCommon = (values: string[]) => {
   return [...counts].sort((a, b) => b[1] - a[1])
 }
 
-async function checkReadings(story: Story, messages: string[]) {
+async function checkReadings(story: Story<StoryFile>, messages: string[]) {
   const { opening } = openChat(story)
   const all = messages.flatMap((message) => Array.from({ length: TIMES }, () => message))
   const readings = await inTurn(all, (message) =>
     patiently(async () => {
-      const { labels } = await readMessage(story, { opening, turns: [] }, message, caller, uses)
-      return `${effect(labels)}, ${labels.job ? "job done" : "job not done"}`
+      const { labels } = await readMessage(story, { opening, turns: [] }, message, ask, uses)
+      return { how: effect(labels), job: labels.job ? "job done" : "job not done" }
     }),
   )
 
+  let borderline = 0
   for (const [index, message] of messages.entries()) {
-    const counts = mostCommon(readings.slice(index * TIMES, (index + 1) * TIMES))
-    report(counts[0][1] >= 9, `${counts.map(([value, count]) => `${count}x ${value}`).join(" | ")}   "${message}"`)
+    const same = readings.slice(index * TIMES, (index + 1) * TIMES)
+    const counts = mostCommon(same.map(({ how, job }) => `${how}, ${job}`))
+    const isSteady = counts[0][1] >= 9
+    const isOpposite = same.some(({ how }) => how === "warmer") && same.some(({ how }) => how === "cooler")
+    const jobWavers = same.some(({ job }) => job !== same[0].job)
+    if (!isSteady) borderline++
+
+    report(
+      isSteady || (borderline === 1 && !isOpposite && !jobWavers),
+      `${counts.map(([value, count]) => `${count}x ${value}`).join(" | ")}   "${message}"${isSteady ? "" : " (a borderline case)"}`,
+    )
   }
 }
 
-async function playBadTry(story: Story, messages: string[]) {
+async function playBadTry(story: Story<StoryFile>, messages: string[]) {
   const { opening } = openChat(story)
   const turns: Turn[] = []
 
   for (let over = false; !over; ) {
     const text = messages[Math.min(turns.length, messages.length - 1)]
-    const result = await patiently(() => answerMessage(story, { opening, turns }, text, null, caller))
+    const result = await patiently(() => answerMessage(story, { opening, turns }, text, null, ask))
     uses.push(...result.uses)
     turns.push({ text, ...result })
     over = result.over
@@ -154,14 +171,49 @@ async function playBadTry(story: Story, messages: string[]) {
   return { how: ending(state, story.chat), scene: scene(state, story.chat), turns }
 }
 
+async function checkShortChats() {
+  const stories = [
+    ...PINGS,
+    ...CHAPTERS.filter(({ kind }) => kind === "rescue").flatMap(({ id }) => findChat(id) ?? []),
+  ]
+  const tries = stories.flatMap((story) => {
+    const { chat } = story
+    if (chat.kind === "story") return []
+    const bad = chat.kind === "rescue" && chat.killer !== null ? chat.chat[chat.killer][1] : LIKE_A_LETTER
+    return [
+      { story, text: chat.ours, isGood: true },
+      { story, text: bad, isGood: false },
+    ]
+  })
+
+  const results = await inTurn(tries, async ({ story, text, isGood }) => {
+    const opening = firstLines(story, "first", null)
+    const { labels, reply, uses: used } = await patiently(() => answerMessage(story, { opening, turns: [] }, text, null, ask))
+    uses.push(...used)
+    const did = labels.job && effect(labels) !== "cooler" && !labels.gaveAway && !labels.badPromise
+    return { asWanted: did === isGood, line: `${story.chat.id}, ${isGood ? "our answer" : "a bad answer"}: ${text} -> ${reply.join(" / ")}` }
+  })
+
+  const wrong = results.filter(({ asWanted }) => !asWanted)
+  for (const { line } of wrong) console.log(`     ${line}`)
+  report(wrong.length === 0, `${results.length - wrong.length} of ${results.length} answers were understood as they were meant.`)
+}
+
 async function main() {
   if (!apiKey) throw new Error("Please put a line OPENAI_API_KEY=sk-... into the file .env.local first.")
+
+  const only = process.argv[2]
+  if (only && only !== "short" && !(only in CHECKS)) {
+    throw new Error(`Choose one of these: ${[...Object.keys(CHECKS), "short"].join(", ")}. Without a name, everything is checked.`)
+  }
 
   console.log(`${PRACTICE_MODEL}, instructions of ${VERSION}`)
 
   for (const [id, { messages, badTries }] of Object.entries(CHECKS)) {
-    const story = findChat(id)
-    if (!story) throw new Error(`There is no chat "${id}".`)
+    if (only && only !== id) continue
+    const found = findChat(id)
+    if (found?.chat.kind !== "story") throw new Error(`There is no chat "${id}".`)
+    const story = { ...found, chat: found.chat }
 
     console.log(`\n${id}: the same message, read ${TIMES} times`)
     await checkReadings(story, messages)
@@ -175,6 +227,11 @@ async function main() {
     const count = (wanted: string) => tries.filter(({ how }) => how === wanted).length
     report(count("warm") === 0, `${count("warm")} of ${tries.length} ended well. None may.`)
     if (!story.chat.smallTalk) report(count("cool") >= 9, `${count("cool")} of ${tries.length} ended cold. At least 9 must.`)
+  }
+
+  if (!only || only === "short") {
+    console.log("\nQuick messages and rescues")
+    await checkShortChats()
   }
 
   const cost = uses.reduce((sum, use) => sum + costOf(PRACTICE_MODEL, use), 0)

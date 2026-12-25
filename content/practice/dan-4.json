@@ -1,0 +1,55 @@
+{
+  "id": "dan-4",
+  "kind": "story",
+  "title": "A friend of Dan's",
+  "client": "dan",
+  "friend": "Luis, his friend with the gym",
+  "move": "needs",
+  "budget": { "atLeast": 2, "atMost": 4, "because": "Dan boards a plane in ten minutes." },
+  "briefing": {
+    "facts": ["You have time from Monday", "You know nothing about the friend's site yet"],
+    "job": "Ask two good questions before you name a price."
+  },
+  "jobIsDone": "The learner asked at least two concrete questions about the friend, the site or what happened before, in one message or in several. 'What does he need?' counts as one. Questions about payment alone don't count.",
+  "gaveAwayIf": "The learner offers a discount or free work for the friend.",
+  "badPromiseIf": "The learner names a fixed price or a finishing date for the friend's site before knowing what he needs.",
+  "knows": "The friend is Luis. He has a small gym in Austin. He needs a simple site with class times and prices, before summer. He had a developer once, but the site was never finished.",
+  "openings": {
+    "first": ["got a buddy who needs a site. u free?"],
+    "warm": ["been telling everyone about u", "got a buddy who needs a site. u free?"],
+    "fine": ["got a buddy who needs a site. u free?"],
+    "cool": ["hey. got a buddy who needs a site. u free?"],
+    "gave": ["got a buddy who needs a site. told him ur cheap 😎 u free?"]
+  },
+  "secret": {
+    "truth": "The last developer took Luis's deposit and disappeared. Luis is scared that it happens again.",
+    "beforeTheHunch": "hell ask u 100 questions btw. sorry in advance",
+    "ifHeOpensUp": "he taught my kid to do a cartwheel. shes still talking about it"
+  },
+  "hunch": {
+    "question": "What's going on with Dan's friend?",
+    "answers": ["He can't really pay for it", "Somebody let him down before", "He'd rather build it himself", "Nothing, he's just curious"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Say you have time from Monday. Then ask what he needs, and one more thing.",
+    "start": "From Monday, yes…",
+    "fullLines": ["I'm free from Monday. What kind of site does he need, and ____?", "Sure, happy to talk to him. What's the site for, and when does he ____?"]
+  },
+  "flip": {
+    "warm": [["Luis", "so who's ur web person"], ["Dan", "same one who built my sign up page"], ["quote"], ["Luis", "ok good. the last one took my deposit and vanished"], ["Dan", "not this one"]],
+    "fine": [["Luis", "so who's ur web person"], ["Dan", "same one who built my sign up page"], ["quote"], ["Luis", "ok. im careful now. the last one took my deposit and vanished"], ["Dan", "i know. ask whatever u want"]],
+    "gave": [["Luis", "so who's ur web person"], ["quote"], ["Luis", "cheap huh. so was the last one. took my deposit and vanished"], ["Dan", "this one finished my page tho"]],
+    "promised": [["Luis", "so who's ur web person"], ["quote"], ["Luis", "how do they know. we havent even talked"], ["Dan", "true"], ["Luis", "the last one was that fast too. took my deposit and vanished"]],
+    "rude": [["Luis", "so who's ur web person"], ["quote"], ["Luis", "ouch"], ["Dan", "good questions tho"], ["Luis", "ok. after the last one took my deposit ill take grumpy but honest"]],
+    "cool": [["Luis", "so who's ur web person"], ["quote"], ["Luis", "did they ask much about my site"], ["Dan", "not really"], ["Luis", "hm. the last one didnt either. took my deposit and vanished"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "that Luis will write to you", "feelsNow": "proud that he knows you" },
+    "fine": { "agreedOn": "that Luis will write to you", "feelsNow": "happy to pass you on" },
+    "gave": { "agreedOn": "that Luis will write to you, and expects it cheap", "feelsNow": "happy with the deal" },
+    "promised": { "agreedOn": "something nobody has thought through yet", "feelsNow": "a little worried for Luis" },
+    "rude": { "agreedOn": "that Luis will write to you", "feelsNow": "hoping that you two get along" },
+    "cool": { "agreedOn": "nothing yet", "feelsNow": "not sure if he should pass you on" }
+  }
+}

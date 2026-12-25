@@ -1,0 +1,14 @@
+{
+  "id": "swap-late",
+  "kind": "swap",
+  "title": "Switch chairs",
+  "move": "late",
+  "you": "You're the client now. You've ordered a sign-up page, and it was promised for today. Three freelancers write to you.",
+  "messages": [
+    { "text": "Dear Client, I would like to inform you that the page is not finished today.", "comment": "You still don't know when it comes." },
+    { "text": "Sorry, not today. There's a bug on iPhones. You'll have it tomorrow at 10 your time.", "mineFrom": "dan-2", "comment": "You know when it comes, so you can plan." },
+    { "text": "So so sorry!! It's late, my internet was down all day, I feel terrible. Maybe a bit longer, sorry again!!", "comment": "A lot of sorry, and still no time." }
+  ],
+  "question": "Which one would you keep working with?",
+  "afterMine": "The second one was yours. You wrote it to Dan."
+}

@@ -17,3 +17,5 @@ export function download(name: string, text: string) {
 /** Waits for something, but not longer than this. Then there is no result. */
 export const atMost = <T>(milliseconds: number, work: Promise<T>) =>
   Promise.race([work, new Promise<undefined>((resolve) => setTimeout(resolve, milliseconds))])
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

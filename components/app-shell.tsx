@@ -28,7 +28,7 @@ export function AppShell({
 
   return (
     <div
-      className="fixed inset-0 flex overflow-hidden bg-background text-foreground"
+      className="board fixed inset-0 flex overflow-hidden text-foreground"
       onKeyDown={(event) => {
         if (event.key === "Escape") setMenuOpen(false)
       }}
@@ -36,12 +36,12 @@ export function AppShell({
       <SidebarNav open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden md:ml-64">
-        <header className="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 md:gap-4 md:px-8">
+        <header className="flex min-h-18 shrink-0 items-center justify-between gap-3 border-b-2 bg-card px-4 md:gap-4 md:px-8">
           <div className="flex min-w-0 items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 shrink-0 rounded-full md:hidden"
+              className="-ml-2 shrink-0 md:hidden"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
               aria-expanded={menuOpen}
@@ -50,7 +50,7 @@ export function AppShell({
             </Button>
 
             <div className="min-w-0">
-              <h2 className="truncate text-lg font-semibold text-foreground md:text-xl">
+              <h2 className="truncate font-display text-xl leading-tight md:text-2xl">
                 {title}
               </h2>
               {description ? (

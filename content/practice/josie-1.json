@@ -1,0 +1,48 @@
+{
+  "id": "josie-1",
+  "kind": "story",
+  "title": "First hello",
+  "client": "josie",
+  "move": "start",
+  "smallTalk": true,
+  "budget": { "atLeast": 2, "atMost": 3, "because": "Josie has to pick up a delivery in a few minutes." },
+  "briefing": {
+    "facts": ["Josie has just hired you to build a website for her candle shop", "Your week: say what's true, or use this: you tried a new recipe, and it went wrong"],
+    "job": "Tell her one small thing about your week, and ask one thing back."
+  },
+  "jobIsDone": "The learner told her something about their own week, however small, AND asked about her, or reacted to something she said about herself.",
+  "gaveAwayIf": null,
+  "badPromiseIf": null,
+  "openings": {
+    "first": ["hiii so excited to get started!! how's your week going?"],
+    "warm": ["hiii so excited to get started!! how's your week going?"],
+    "fine": ["hiii so excited to get started!! how's your week going?"],
+    "cool": ["hi! so, we're getting started! how's your week going?"],
+    "gave": ["hiii so excited to get started!! how's your week going?"]
+  },
+  "secret": {
+    "truth": "Her first big craft fair is on Saturday. She's nervous and excited, and she'd love it if someone asked about her week.",
+    "beforeTheHunch": "anyway!! 200 candles to wrap by Saturday 😅",
+    "ifHeOpensUp": "my sister says I talk to my candles. she's not wrong"
+  },
+  "hunch": {
+    "question": "What's going on with Josie?",
+    "answers": ["She's worried about your price", "She has something big coming up", "She thinks you're too slow", "Nothing, she's just chatty"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Tell her one small thing about your week. Then ask about hers.",
+    "start": "Hi Josie! Pretty good, thanks…",
+    "fullLines": ["Hi Josie, me too! My week's been ____. How's yours?", "Good, thanks! I finally ____. What are you up to this week?"]
+  },
+  "flip": {
+    "warm": [["Cleo", "so how's the new web person"], ["quote"], ["Josie", "feels like chatting with a friend already"], ["Cleo", "good. you need one this week"], ["Josie", "I KNOW. the fair is on Saturday and I haven't slept 😭"]],
+    "fine": [["Cleo", "so how's the new web person"], ["quote"], ["Cleo", "and how are YOU"], ["Josie", "the fair is on Saturday and I haven't slept 😭"], ["Cleo", "breathe. you've got 200 candles"]],
+    "rude": [["Cleo", "so how's the new web person"], ["quote"], ["Cleo", "oof"], ["Josie", "maybe it's a bad week for everyone"], ["Cleo", "you have the fair on Saturday. don't let it get to you"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "nothing yet, and that's fine", "feelsNow": "happy that she picked you" },
+    "fine": { "agreedOn": "nothing yet, and that's fine", "feelsNow": "nervous about Saturday" },
+    "rude": { "agreedOn": "nothing yet, and that's fine", "feelsNow": "a bit unsure about you" }
+  }
+}

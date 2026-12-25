@@ -5,7 +5,7 @@ import { afterEach, mock, test } from "node:test"
 
 import { describeForUsers, highestCost, Refusal, reserve } from "../lib/ai/allowance"
 
-const person = { id: "11111111-1111-4111-8111-111111111111", allowanceCents: 200 }
+const person = { id: "11111111-1111-4111-8111-111111111111", allowanceCents: 200, timeZone: "UTC" }
 const question = {
   model: "gpt-6-luna",
   instructions: "Be brief.",

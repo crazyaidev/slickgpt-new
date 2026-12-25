@@ -2,81 +2,130 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* A very low window: a small phone with its keyboard open, a phone held sideways, or a page that is zoomed in a lot. */
+@custom-variant low (@media (max-height: 22rem));
 
+/*
+  The look of the whole app: a board game by day and by night.
+  Every color has four parts: the fill, the thick edge below it, a soft background, and "ink" for text on that background.
+*/
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.1 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.1 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1 0 0);
-  --primary: oklch(0.1 0 0);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0 0);
-  --secondary-foreground: oklch(0.1 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.52 0 0);
-  --accent: oklch(0.94 0 0);
-  --accent-foreground: oklch(0.1 0 0);
-  --destructive: oklch(0.61 0.22 28);
+  --ink: oklch(0.24 0.06 285);
+
+  --background: oklch(0.966 0.022 90);
+  --dots: oklch(0.9 0.035 88);
+  --foreground: var(--ink);
+  --card: oklch(0.995 0.005 90);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.995 0.005 90);
+  --popover-foreground: var(--ink);
+  --border: oklch(0.87 0.032 88);
+  --edge: oklch(0.82 0.042 85);
+  --input: oklch(0.87 0.032 88);
+  --field: oklch(0.985 0.01 90);
+  --ring: oklch(0.62 0.15 245);
+
+  --sun: oklch(0.85 0.165 88);
+  --sun-edge: oklch(0.7 0.15 72);
+  --sun-soft: oklch(0.945 0.065 92);
+  --sun-ink: oklch(0.45 0.1 68);
+  --mint: oklch(0.8 0.145 162);
+  --mint-edge: oklch(0.62 0.13 162);
+  --mint-soft: oklch(0.94 0.05 162);
+  --mint-ink: oklch(0.41 0.09 162);
+  --sky: oklch(0.77 0.12 235);
+  --sky-edge: oklch(0.6 0.135 242);
+  --sky-soft: oklch(0.94 0.038 235);
+  --sky-ink: oklch(0.43 0.115 246);
+  --coral: oklch(0.76 0.15 32);
+  --coral-edge: oklch(0.6 0.165 30);
+  --coral-soft: oklch(0.94 0.04 35);
+  --coral-ink: oklch(0.47 0.16 29);
+  --grape: oklch(0.74 0.135 302);
+  --grape-edge: oklch(0.57 0.16 300);
+  --grape-soft: oklch(0.94 0.038 302);
+  --grape-ink: oklch(0.45 0.16 300);
+
+  --primary: var(--sun);
+  --primary-edge: var(--sun-edge);
+  --primary-foreground: var(--ink);
+  --secondary: oklch(0.92 0.032 288);
+  --secondary-edge: oklch(0.82 0.05 288);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.94 0.02 88);
+  --muted-foreground: oklch(0.48 0.045 285);
+  --accent: oklch(0.93 0.035 88);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.56 0.2 27);
+  --destructive-edge: oklch(0.44 0.17 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.92 0 0);
-  --ring: oklch(0.1 0 0);
-  --chart-1: oklch(0.3 0 0);
-  --chart-2: oklch(0.45 0 0);
-  --chart-3: oklch(0.6 0 0);
-  --chart-4: oklch(0.72 0 0);
-  --chart-5: oklch(0.82 0 0);
+
   --radius: 1rem;
-  --sidebar: oklch(0.975 0 0);
-  --sidebar-foreground: oklch(0.1 0 0);
-  --sidebar-primary: oklch(0.1 0 0);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0 0);
-  --sidebar-accent-foreground: oklch(0.1 0 0);
-  --sidebar-border: oklch(0.88 0 0);
-  --sidebar-ring: oklch(0.1 0 0);
+  --sidebar: oklch(0.985 0.014 90);
+  --sidebar-foreground: var(--ink);
+  --sidebar-accent: oklch(0.93 0.035 88);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(0.87 0.032 88);
 }
 
 .dark {
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.18 0 0);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.18 0 0);
-  --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.13 0 0);
-  --secondary: oklch(0.23 0 0);
-  --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.65 0 0);
-  --accent: oklch(0.22 0 0);
-  --accent-foreground: oklch(0.97 0 0);
-  --destructive: oklch(0.63 0.2 28);
-  --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(0.27 0 0);
-  --input: oklch(0.22 0 0);
-  --ring: oklch(0.97 0 0);
-  --chart-1: oklch(0.97 0 0);
-  --chart-2: oklch(0.80 0 0);
-  --chart-3: oklch(0.65 0 0);
-  --chart-4: oklch(0.50 0 0);
-  --chart-5: oklch(0.35 0 0);
-  --sidebar: oklch(0.10 0 0);
-  --sidebar-foreground: oklch(0.97 0 0);
-  --sidebar-primary: oklch(0.97 0 0);
-  --sidebar-primary-foreground: oklch(0.13 0 0);
-  --sidebar-accent: oklch(0.18 0 0);
-  --sidebar-accent-foreground: oklch(0.97 0 0);
-  --sidebar-border: oklch(0.22 0 0);
-  --sidebar-ring: oklch(0.97 0 0);
+  --background: oklch(0.205 0.05 285);
+  --dots: oklch(0.255 0.058 285);
+  --foreground: oklch(0.965 0.012 285);
+  --card: oklch(0.262 0.06 285);
+  --card-foreground: oklch(0.965 0.012 285);
+  --popover: oklch(0.262 0.06 285);
+  --popover-foreground: oklch(0.965 0.012 285);
+  --border: oklch(0.385 0.075 285);
+  --edge: oklch(0.335 0.072 285);
+  --input: oklch(0.42 0.08 285);
+  --field: oklch(0.225 0.054 285);
+  --ring: oklch(0.8 0.12 235);
+
+  --sun: oklch(0.86 0.165 90);
+  --sun-edge: oklch(0.66 0.145 75);
+  --sun-soft: oklch(0.355 0.065 80);
+  --sun-ink: oklch(0.9 0.13 92);
+  --mint: oklch(0.82 0.15 162);
+  --mint-edge: oklch(0.58 0.12 162);
+  --mint-soft: oklch(0.34 0.055 170);
+  --mint-ink: oklch(0.88 0.12 162);
+  --sky: oklch(0.79 0.12 235);
+  --sky-edge: oklch(0.57 0.13 242);
+  --sky-soft: oklch(0.35 0.065 250);
+  --sky-ink: oklch(0.87 0.085 235);
+  --coral: oklch(0.77 0.15 32);
+  --coral-edge: oklch(0.57 0.16 30);
+  --coral-soft: oklch(0.345 0.075 22);
+  --coral-ink: oklch(0.87 0.09 32);
+  --grape: oklch(0.77 0.13 302);
+  --grape-edge: oklch(0.56 0.15 300);
+  --grape-soft: oklch(0.355 0.09 302);
+  --grape-ink: oklch(0.88 0.08 302);
+
+  --secondary: oklch(0.345 0.075 285);
+  --secondary-edge: oklch(0.44 0.09 285);
+  --secondary-foreground: oklch(0.965 0.012 285);
+  --muted: oklch(0.31 0.062 285);
+  --muted-foreground: oklch(0.77 0.045 285);
+  --accent: oklch(0.335 0.072 285);
+  --accent-foreground: oklch(0.965 0.012 285);
+  --destructive: oklch(0.58 0.2 27);
+  --destructive-edge: oklch(0.42 0.16 27);
+
+  --sidebar: oklch(0.23 0.055 285);
+  --sidebar-foreground: oklch(0.965 0.012 285);
+  --sidebar-accent: oklch(0.335 0.072 285);
+  --sidebar-accent-foreground: oklch(0.965 0.012 285);
+  --sidebar-border: oklch(0.335 0.072 285);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist), "Geist Fallback";
-  --font-mono: var(--font-geist-mono), "Geist Mono Fallback";
+  --font-sans: var(--font-nunito), "Nunito Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-lilita), "Lilita One Fallback", var(--font-nunito), ui-rounded, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono Fallback", monospace;
+
+  --color-ink: var(--ink);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -94,25 +143,126 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-edge: var(--edge);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-sun: var(--sun);
+  --color-sun-edge: var(--sun-edge);
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-ink: var(--sun-ink);
+  --color-mint: var(--mint);
+  --color-mint-edge: var(--mint-edge);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-ink: var(--mint-ink);
+  --color-sky: var(--sky);
+  --color-sky-edge: var(--sky-edge);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-ink: var(--sky-ink);
+  --color-coral: var(--coral);
+  --color-coral-edge: var(--coral-edge);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-ink: var(--coral-ink);
+  --color-grape: var(--grape);
+  --color-grape-edge: var(--grape-edge);
+  --color-grape-soft: var(--grape-soft);
+  --color-grape-ink: var(--grape-ink);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-turn: turn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+/* The screen turns around to the client's side. */
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-70deg) scale(0.92);
+  }
+}
+
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: translate3d(0, -10vh, 0) rotate(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--drift), 100vh, 0) rotate(var(--spin));
+  }
+}
+
+/* A piece that stands on a thick edge, like a tile on a game board. --chunk sets the color of the edge. */
+@utility chunky {
+  border-width: 2px;
+  box-shadow: 0 4px 0 0 var(--chunk, var(--edge));
+}
+
+/* A piece that goes down when it is pressed. */
+@utility pressable {
+  transition:
+    translate 90ms ease-out,
+    box-shadow 90ms ease-out,
+    background-color 150ms;
+
+  &:active:not(:disabled) {
+    translate: 0 4px;
+    box-shadow: 0 0 0 0 var(--chunk, var(--edge));
+  }
+}
+
+/* On a colored piece everything is written in dark ink, by day and by night. */
+@utility on-color {
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink);
+  --muted: color-mix(in oklab, var(--ink) 12%, transparent);
+  --border: color-mix(in oklab, var(--ink) 30%, transparent);
+  --sky-ink: var(--ink);
+  color: var(--ink);
+}
+
+/* The dotted table that everything lies on. */
+@utility board {
+  background-color: var(--background);
+  background-image: radial-gradient(var(--dots) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
 @layer base {
@@ -123,10 +273,26 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply min-h-screen bg-background text-foreground;
+    @apply board min-h-screen text-foreground;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-foreground) 15%, transparent);
+    background: color-mix(in srgb, var(--color-sun) 55%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

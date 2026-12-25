@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { isInvited } from "./codes"
 import { TryGame } from "./try-game"
 
-// Step 2 of the plan: two test chats for five freelancers, without accounts. Deleted before the accounts open.
+// Two test chats for people without an account. The whole game is at /practice.
 
 export const metadata: Metadata = {
   title: "Two chats with Dan",

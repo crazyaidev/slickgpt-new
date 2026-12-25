@@ -1,12 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
+import { Bubble, ClientLine } from "@/components/practice/bubble"
+import { Face } from "@/components/practice/face"
+import { useInvertedColors } from "@/components/practice/use-inverted-colors"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { effect } from "@/lib/practice/rules"
 import { cn } from "@/lib/utils"
-import { Bubble, ExplainedBubble, Screen } from "./parts"
+import { Screen } from "./parts"
 import type { PlayedChat } from "./record"
 
 interface FlipScreenProps {
@@ -17,16 +20,6 @@ interface FlipScreenProps {
 }
 
 const LINE_MS = 800
-
-/** Black turns white, or the other way round, for as long as this screen is open. */
-const useInvertedColors = () =>
-  useEffect(() => {
-    const { classList } = document.documentElement
-    classList.toggle("dark")
-    return () => {
-      classList.toggle("dark")
-    }
-  }, [])
 
 export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenProps) {
   useInvertedColors()
@@ -50,18 +43,19 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
   return (
     <Screen className="gap-6">
       <header className={`text-center ${appear}`}>
-        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">At the same time</p>
-        <h1 className="mt-1 text-lg font-semibold">
+        <Face who={opened.client} className="mx-auto size-16" />
+        <p className="mt-3 text-sm font-extrabold text-muted-foreground">At the same time</p>
+        <h1 className="font-display text-2xl leading-tight">
           {opened.client} is writing to {opened.friend}
         </h1>
       </header>
 
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3">
         {flip.lines.map(([speaker, line], index) => (
           <div key={index} className={appear} style={after(index + 1)}>
             {speaker !== flip.lines[index - 1]?.[0] ? (
               <p
-                className={cn("px-2 pb-1 pt-2 text-xs text-muted-foreground", speaker === opened.client && "text-right")}
+                className={cn("px-2 pb-1 pt-2 text-xs font-bold text-muted-foreground", speaker === opened.client && "text-right")}
               >
                 {speaker}
               </p>
@@ -71,7 +65,7 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
                 <em>{line}</em>
               </Bubble>
             ) : (
-              <ExplainedBubble
+              <ClientLine
                 text={line}
                 mine={speaker === opened.client}
                 meaning={chat.plain[line]}
@@ -83,7 +77,7 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
       </section>
 
       <section className={`space-y-4 ${appear}`} style={after(flip.lines.length + 2)}>
-        <dl className="space-y-2 rounded-3xl border border-border bg-card p-5 text-sm">
+        <dl className="chunky rounded-3xl bg-card p-5 space-y-2 text-sm">
           <Fact name="What you agreed on" value={flip.result.agreedOn} />
           <Fact name={`How ${opened.client} feels now`} value={flip.result.feelsNow} />
           {tries.length === 1 && guess !== null && flip.rightAnswer !== null ? (
@@ -99,7 +93,7 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
           <Ending chat={chat} onChange={onChange} onLeave={onLeave} />
         ) : picking ? (
           <div className="space-y-2">
-            <p className="font-medium">Which message do you want to change?</p>
+            <p className="font-display text-lg">Which message do you want to change?</p>
             {attempt.turns.map((turn, index) => (
               <button key={index} type="button" className="block w-full" onClick={() => goBackTo(index)}>
                 <Bubble mine>{turn.text}</Bubble>
@@ -108,12 +102,12 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
           </div>
         ) : (
           <div className="space-y-2">
-            <Button className="h-12 w-full rounded-2xl text-base" onClick={() => setPicking(true)}>
+            <Button size="lg" className="w-full" onClick={() => setPicking(true)}>
               Go back and change one message
             </Button>
             <Button
               variant="ghost"
-              className="h-11 w-full rounded-2xl"
+              className="h-11 w-full"
               onClick={() => onChange({ finishedAt: Date.now() })}
             >
               Leave it as it is
@@ -128,7 +122,7 @@ export function FlipScreen({ chat, onChange, onExplain, onLeave }: FlipScreenPro
 const Fact = ({ name, value }: { name: string; value: string }) => (
   <div>
     <dt className="text-muted-foreground">{name}:</dt>
-    <dd className="font-medium">{value}</dd>
+    <dd className="font-extrabold">{value}</dd>
   </div>
 )
 
@@ -147,27 +141,28 @@ function Ending({ chat, onChange, onLeave }: Pick<FlipScreenProps, "chat" | "onC
     scene !== "serious" &&
     flip.ending !== "cool" &&
     !flip.gaveAway &&
+    turns.some((turn) => turn.labels.job) &&
     turns.every((turn) => effect(turn.labels) !== "cooler")
 
   return (
     <div className="space-y-4">
       {tip ? (
-        <div className="space-y-2 rounded-3xl border border-border bg-card p-5 text-sm leading-6">
+        <div className="chunky rounded-3xl bg-card p-5 space-y-2 text-sm leading-6">
           <p>
             {client} read “{turns[tip.message - 1].text}” as: {tip.readAs}
           </p>
           <p className="text-muted-foreground">We would write:</p>
-          <p className="font-medium">{tip.better}</p>
+          <p className="font-extrabold">{tip.better}</p>
         </div>
       ) : allFine ? (
-        <div className="space-y-2 rounded-3xl border border-border bg-card p-5 text-sm leading-6">
+        <div className="chunky rounded-3xl bg-card p-5 space-y-2 text-sm leading-6">
           {compare ? (
             <>
               <p className="text-muted-foreground">Our version of the message you changed:</p>
               <p>{compare}</p>
             </>
           ) : null}
-          <p className="font-medium">Nothing to change. This is how people write.</p>
+          <p className="font-extrabold">Nothing to change. This is how people write.</p>
         </div>
       ) : null}
 
@@ -183,11 +178,10 @@ function Ending({ chat, onChange, onLeave }: Pick<FlipScreenProps, "chat" | "onC
           value={chat.comment}
           maxLength={2000}
           onChange={(event) => onChange({ comment: event.target.value })}
-          className="rounded-2xl"
         />
       </label>
 
-      <Button className="h-12 w-full rounded-2xl text-base" onClick={onLeave}>
+      <Button size="lg" className="w-full" onClick={onLeave}>
         Back to the inbox
       </Button>
     </div>

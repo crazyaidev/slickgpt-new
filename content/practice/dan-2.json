@@ -1,6 +1,7 @@
 {
   "id": "dan-2",
   "kind": "story",
+  "title": "eta?",
   "client": "dan",
   "move": "late",
   "budget": { "atLeast": 2, "atMost": 4, "because": "Dan's next meeting starts in ten minutes." },

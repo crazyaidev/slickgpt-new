@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { codeForOpenAI, isInvited } from "@/app/try/codes"
+import { askOpenAI } from "@/lib/ai/run"
 import { findChat } from "@/lib/practice/content"
 import {
   answerMessage,
@@ -8,12 +9,13 @@ import {
   makeFlip,
   openChat,
   sayItPlainly,
+  type Ask,
   type LastTime,
   type Turn,
 } from "@/lib/practice/play"
 
-// The server of the test page (step 2 of the plan). There is no database yet, so the browser keeps the chat and sends
-// it along each time. This file and app/try are deleted before the accounts open.
+// The server of the test page, which works without accounts and without a database: the browser keeps the chat and
+// sends it along each time.
 
 export const maxDuration = 60
 
@@ -64,12 +66,14 @@ export async function POST(request: Request) {
 
   const { action, chat, text, opening, turns } = body
   const last = isLastTime(body.last) ? body.last : undefined
-  const caller = { apiKey, person: codeForOpenAI(body.code) }
-  const story = typeof chat === "string" ? findChat(chat) : undefined
+  const person = codeForOpenAI(body.code)
+  const ask: Ask = (question) => askOpenAI({ ...question, apiKey, person })
+  const found = typeof chat === "string" ? findChat(chat) : undefined
+  const story = found?.chat.kind === "story" ? { ...found, chat: found.chat } : undefined
 
   try {
     if (action === "plain" && isText(text) && text.trim()) {
-      return NextResponse.json(await sayItPlainly(text, caller))
+      return NextResponse.json(await sayItPlainly(text, ask))
     }
 
     if (action === "open" && story) return NextResponse.json(openChat(story, last))
@@ -78,12 +82,12 @@ export async function POST(request: Request) {
     if (story && isListOf(opening, 5, isText) && isListOf(turns, story.chat.budget.atMost, isTurn)) {
       if (action === "message" && isText(text) && text.trim() && turns.length < story.chat.budget.atMost) {
         return NextResponse.json(
-          await answerMessage(story, { opening, turns }, text.trim(), last?.remembers ?? null, caller),
+          await answerMessage(story, { opening, turns }, text.trim(), last?.remembers ?? null, ask),
         )
       }
 
       if (action === "flip" && turns.length > 0) {
-        return NextResponse.json(await makeFlip(story, { opening, turns }, Number(body.hints) || 0, caller))
+        return NextResponse.json(await makeFlip(story, { opening, turns }, Number(body.hints) || 0, ask))
       }
     }
   } catch (error) {
