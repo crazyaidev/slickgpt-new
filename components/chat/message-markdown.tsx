@@ -118,6 +118,8 @@ export function MessageMarkdown({ content }: MessageMarkdownProps) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkBreaks]}
         components={markdownComponents}
+        // The browser loads pictures by itself. Text from the web could use one to send parts of the chat to a stranger.
+        disallowedElements={["img"]}
       >
         {content}
       </ReactMarkdown>

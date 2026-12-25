@@ -5,7 +5,7 @@ import { Save, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/hooks/use-toast"
+import { useSave } from "@/hooks/use-save"
 import { useStore } from "@/lib/store"
 
 interface SystemPromptSidebarProps {
@@ -17,12 +17,26 @@ export function SystemPromptSidebar({
   isOpen,
   onClose,
 }: SystemPromptSidebarProps) {
-  const { currentAgentId, agents, updateAgent } = useStore()
-  const { toast } = useToast()
+  const { currentAgentId, agents, refreshAgents, updateAgent } = useStore()
+  const save = useSave()
   const [systemPrompt, setSystemPrompt] = useState("")
   const [hasChanges, setHasChanges] = useState(false)
+  const [isFresh, setIsFresh] = useState(false)
 
   const currentAgent = agents.find((agent) => agent.id === currentAgentId)
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    let isCurrent = true
+    setIsFresh(false)
+    void refreshAgents().then(() => {
+      if (isCurrent) setIsFresh(true)
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [isOpen, refreshAgents])
 
   useEffect(() => {
     if (currentAgent) {
@@ -31,18 +45,17 @@ export function SystemPromptSidebar({
     }
   }, [currentAgent, isOpen])
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!currentAgentId) {
       return
     }
 
-    updateAgent(currentAgentId, { systemPrompt })
-    setHasChanges(false)
-    toast({
+    const saved = await save(() => updateAgent(currentAgentId, { systemPrompt }), {
       title: "System prompt updated",
       description: "The assistant will use this configuration in the next response.",
     })
-    onClose()
+
+    if (saved) onClose()
   }
 
   if (!currentAgent || !isOpen) {
@@ -99,6 +112,7 @@ export function SystemPromptSidebar({
               setHasChanges(event.target.value !== (currentAgent.systemPrompt || ""))
             }}
             placeholder="Enter system prompt here..."
+            disabled={!isFresh}
             className="mt-4 min-h-[65vh] rounded-[1.5rem] border-border bg-card font-mono text-sm"
           />
         </div>

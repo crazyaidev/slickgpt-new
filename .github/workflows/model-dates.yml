@@ -1,0 +1,21 @@
+# Once a month: has OpenAI announced to switch off a model that this app uses?
+# If so, the job fails, and GitHub emails the person who set up this schedule.
+name: Model dates
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --import ./tests/resolve.mjs scripts/check-model-dates.ts

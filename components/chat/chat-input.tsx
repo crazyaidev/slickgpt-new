@@ -11,7 +11,8 @@ import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 interface ChatInputProps {
-  onSend: (message: string, webSearchEnabled?: boolean) => void
+  /** Returns false if the message couldn't be sent. */
+  onSend: (message: string, webSearchEnabled?: boolean) => Promise<boolean>
   isLoading: boolean
 }
 
@@ -24,15 +25,20 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
   const hasFileUpload = currentAgent?.enableFileUpload
   const hasWebSearch = currentAgent?.enableWebSearch
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
 
-    if (!input.trim() || isLoading) {
+    const message = input.trim()
+
+    if (!message || isLoading) {
       return
     }
 
-    onSend(input.trim(), webSearchEnabled)
     setInput("")
+
+    if (!(await onSend(message, webSearchEnabled && hasWebSearch))) {
+      setInput(message)
+    }
   }
 
   const handleKeyDown = (event: React.KeyboardEvent) => {

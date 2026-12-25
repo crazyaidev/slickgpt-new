@@ -25,7 +25,7 @@ import {
 import { Bot, Database, Edit, MessageSquare, Search, Trash2 } from "lucide-react"
 import type { Agent } from "@/lib/types"
 import { useStore } from "@/lib/store"
-import { useToast } from "@/hooks/use-toast"
+import { useSave } from "@/hooks/use-save"
 
 interface AgentCardProps {
   agent: Agent
@@ -35,13 +35,12 @@ export function AgentCard({ agent }: AgentCardProps) {
   const router = useRouter()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { deleteAgent, setCurrentAgentId, knowledgeBases } = useStore()
-  const { toast } = useToast()
+  const save = useSave()
 
   const knowledgeBase = knowledgeBases.find((kb) => kb.id === agent.knowledgeBaseId)
 
   const handleDelete = () => {
-    deleteAgent(agent.id)
-    toast({
+    void save(() => deleteAgent(agent.id), {
       title: "Agent deleted",
       description: `${agent.name} has been deleted successfully.`,
     })

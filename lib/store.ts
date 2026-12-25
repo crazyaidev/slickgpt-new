@@ -1,771 +1,335 @@
 import { create } from "zustand"
+
+import { DEFAULT_CHAT_TITLE } from "./chat-titles"
+import { data } from "./data"
+import { AskError, type Account, type OpenChats, type Workspace } from "./data/types"
+import { describe, PlainError } from "./errors"
 import type { Agent, ChatSession, KnowledgeBase, Message } from "./types"
-import {
-  DEFAULT_CHAT_TITLE,
-  getChatTitleContext,
-  getChatTitleContextKey,
-  getFallbackChatTitle,
-  requestGeneratedChatTitle,
-} from "./chat-titles"
-import { storage } from "./storage"
-
-const sortChatsByUpdatedAt = (sessions: ChatSession[]) =>
-  [...sessions].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-  )
-
-const getStoredTitleContextKey = (session: ChatSession) =>
-  typeof session.titleContextKey === "string"
-    ? session.titleContextKey
-    : getChatTitleContextKey(session.messages)
-
-const getPendingTitleState = (titleContextKey: string | null) => ({
-  title: DEFAULT_CHAT_TITLE,
-  titleStatus: "pending" as const,
-  titleContextKey,
-})
-
-const getStoredTitleStatus = (session: ChatSession) => {
-  const titleContext = getChatTitleContext(session.messages)
-
-  if (!titleContext?.assistantReply) {
-    return "pending" as const
-  }
-
-  if (session.titleStatus) {
-    return session.titleStatus
-  }
-
-  const fallbackTitle = getFallbackChatTitle(session.messages)
-  const normalizedTitle = session.title.trim()
-
-  if (
-    normalizedTitle &&
-    normalizedTitle !== DEFAULT_CHAT_TITLE &&
-    normalizedTitle !== fallbackTitle
-  ) {
-    return "generated" as const
-  }
-
-  return "fallback" as const
-}
-
-const resolveChatTitleState = (session: ChatSession, messages: Message[]) => {
-  const nextTitleContext = getChatTitleContext(messages)
-  const nextTitleContextKey = getChatTitleContextKey(messages)
-  const currentTitleStatus = getStoredTitleStatus(session)
-  const currentTitleContextKey = getStoredTitleContextKey(session)
-
-  if (
-    currentTitleContextKey === nextTitleContextKey &&
-    (currentTitleStatus === "generated" || currentTitleStatus === "fallback") &&
-    Boolean(session.title.trim())
-  ) {
-    return {
-      title: session.title.trim(),
-      titleStatus: currentTitleStatus,
-      titleContextKey: nextTitleContextKey,
-    }
-  }
-
-  if (
-    currentTitleContextKey === nextTitleContextKey &&
-    currentTitleStatus === "pending"
-  ) {
-    return getPendingTitleState(nextTitleContextKey)
-  }
-
-  if (!nextTitleContext?.assistantReply) {
-    return getPendingTitleState(nextTitleContextKey)
-  }
-
-  return getPendingTitleState(nextTitleContextKey)
-}
-
-const hydrateStoredChatTitle = (session: ChatSession) => {
-  const titleContext = getChatTitleContext(session.messages)
-  const titleContextKey = getChatTitleContextKey(session.messages)
-  const fallbackTitle = getFallbackChatTitle(session.messages)
-  const normalizedTitle = session.title.trim()
-  const titleStatus = getStoredTitleStatus(session)
-
-  const nextTitleState = !titleContext?.assistantReply
-    ? getPendingTitleState(titleContextKey)
-    : titleStatus === "generated" && normalizedTitle
-      ? {
-          title: normalizedTitle,
-          titleStatus: "generated" as const,
-          titleContextKey,
-        }
-      : {
-          title: fallbackTitle,
-          titleStatus: "fallback" as const,
-          titleContextKey,
-        }
-
-  if (
-    session.title === nextTitleState.title &&
-    session.titleStatus === nextTitleState.titleStatus &&
-    session.titleContextKey === nextTitleState.titleContextKey
-  ) {
-    return session
-  }
-
-  return {
-    ...session,
-    ...nextTitleState,
-  }
-}
-
-const updatePersistedChatTitle = (
-  sessions: ChatSession[],
-  chatId: string,
-  title: string,
-  titleStatus: "pending" | "fallback" | "generated",
-  titleContextKey: string | null,
-) => {
-  let didChange = false
-
-  const nextSessions = sessions.map((session) => {
-    if (session.id !== chatId) {
-      return session
-    }
-
-    if (
-      session.title === title &&
-      session.titleStatus === titleStatus &&
-      session.titleContextKey === titleContextKey
-    ) {
-      return session
-    }
-
-    didChange = true
-
-    return {
-      ...session,
-      title,
-      titleStatus,
-      titleContextKey,
-    }
-  })
-
-  return didChange ? nextSessions : sessions
-}
-
-const getAgentChats = (sessions: ChatSession[], agentId: string) =>
-  sortChatsByUpdatedAt(
-    sessions.filter((session) => session.agentId === agentId),
-  )
-
-const isValidChatSelection = (
-  sessions: ChatSession[],
-  agentId: string,
-  chatId: string,
-) =>
-  sessions.some(
-    (session) => session.id === chatId && session.agentId === agentId,
-  )
-
-const sanitizeChatIdsByAgent = (
-  agents: Agent[],
-  sessions: ChatSession[],
-  currentChatIdsByAgent: Record<string, string>,
-) => {
-  const validAgentIds = new Set(agents.map((agent) => agent.id))
-
-  return Object.fromEntries(
-    Object.entries(currentChatIdsByAgent).filter(
-      ([agentId, chatId]) =>
-        validAgentIds.has(agentId) &&
-        isValidChatSelection(sessions, agentId, chatId),
-    ),
-  )
-}
-
-const resolveCurrentChatId = (
-  sessions: ChatSession[],
-  agentId: string,
-  currentChatIdsByAgent: Record<string, string>,
-) => {
-  const preferredChatId = currentChatIdsByAgent[agentId]
-
-  if (
-    preferredChatId &&
-    isValidChatSelection(sessions, agentId, preferredChatId)
-  ) {
-    return preferredChatId
-  }
-
-  return getAgentChats(sessions, agentId)[0]?.id ?? null
-}
-
-const saveChatUIState = (
-  currentAgentId: string | null,
-  currentChatIdsByAgent: Record<string, string>,
-) => {
-  storage.saveChatUIState({
-    currentAgentId,
-    currentChatIdsByAgent,
-  })
-}
+import { atMost } from "./utils"
 
 interface AppState {
+  /** False until the first data is there. */
+  loaded: boolean
+  /** Missing while there are no accounts. */
+  account: Account | null
   agents: Agent[]
-  apiKeys: {
-    openai: string
-    pinecone: string
-    webSearch: string
-  }
   chatSessions: ChatSession[]
   knowledgeBases: KnowledgeBase[]
   currentAgentId: string | null
+  /** Null on an empty screen, where the next message starts a new chat. */
   currentChatId: string | null
   currentChatIdsByAgent: Record<string, string>
+  /** The chat that is waiting for its answer. */
+  answeringChatId: string | null
+  /** A chat whose messages couldn't be loaded. */
+  failedChatId: string | null
 
-  // Actions
-  setAgents: (agents: Agent[]) => void
-  addAgent: (agent: Agent) => void
-  updateAgent: (id: string, agent: Partial<Agent>) => void
-  deleteAgent: (id: string) => void
+  start: (workspace: Workspace) => void
 
-  setApiKeys: (keys: Partial<AppState["apiKeys"]>) => void
+  /** For forms, before they open: another device may have changed the agents since this page was loaded. Never fails. */
+  refreshAgents: () => Promise<void>
+  // Agents are saved first and then shown, because open forms copy the agent whenever it changes.
+  addAgent: (agent: Agent) => Promise<void>
+  updateAgent: (id: string, changes: Partial<Agent>) => Promise<void>
+  deleteAgent: (id: string) => Promise<void>
 
-  createNewChat: (agentId: string) => string
-  addMessage: (chatId: string, message: Partial<Message>) => Message
-  updateMessage: (chatId: string, messageId: string, content: string) => void
-  setMessageMetadata: (
-    chatId: string,
-    messageId: string,
-    metadata: Partial<Message>,
-  ) => void
-  editMessage: (chatId: string, messageId: string, content: string) => void
-  deleteMessage: (chatId: string, messageId: string) => void
-  truncateChatFromMessage: (chatId: string, messageId: string) => void
-  refreshChatTitle: (chatId: string) => Promise<string>
-  deleteChatSession: (id: string) => void
-  setCurrentChatId: (id: string | null) => void
+  setCurrentAgentId: (id: string) => void
+  setCurrentChatId: (id: string) => void
+  startNewChat: () => void
 
-  setKnowledgeBases: (bases: KnowledgeBase[]) => void
-  addKnowledgeBase: (base: KnowledgeBase) => void
-  updateKnowledgeBase: (id: string, base: Partial<KnowledgeBase>) => void
-  deleteKnowledgeBase: (id: string) => void
-
-  setCurrentAgentId: (id: string | null) => void
-
-  loadFromStorage: () => void
+  /** Loads the messages again, because another device may have changed them. */
+  refreshChat: (id: string) => Promise<void>
+  // Everything in a chat is shown first and then saved. If saving fails, it is put back.
+  /** "replaces" is the message this one takes the place of. Fails with an AskError. */
+  sendMessage: (content: string, webSearch: boolean, replaces?: string) => Promise<void>
+  updateMessage: (messageId: string, content: string) => Promise<void>
+  deleteMessage: (messageId: string) => Promise<void>
+  truncateChatFromMessage: (messageId: string) => Promise<void>
+  deleteChatSession: (id: string) => Promise<void>
 }
 
-export const useStore = create<AppState>((set, get) => ({
+const EMPTY = {
+  loaded: false,
+  account: null,
   agents: [],
-  apiKeys: {
-    openai: "",
-    pinecone: "",
-    webSearch: "",
-  },
   chatSessions: [],
   knowledgeBases: [],
   currentAgentId: null,
   currentChatId: null,
   currentChatIdsByAgent: {},
+  answeringChatId: null,
+  failedChatId: null,
+}
 
-  setAgents: (agents) => {
-    set({ agents })
-    storage.saveAgents(agents)
-  },
+export const byLatest = (a: ChatSession, b: ChatSession) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
 
-  addAgent: (agent) => {
-    const agents = [...get().agents, agent]
-    set({ agents })
-    storage.saveAgents(agents)
-  },
+/** The chat this agent had open last, or else its newest one. */
+const pickChat = (chats: ChatSession[], agentId: string, openChats: Record<string, string>) => {
+  const own = chats.filter((chat) => chat.agentId === agentId)
+  return (own.find((chat) => chat.id === openChats[agentId]) ?? own.sort(byLatest)[0])?.id ?? null
+}
 
-  updateAgent: (id, updatedAgent) => {
-    const agents = get().agents.map((agent) =>
-      agent.id === id
-        ? { ...agent, ...updatedAgent, updatedAt: new Date().toISOString() }
-        : agent,
-    )
-    set({ agents })
-    storage.saveAgents(agents)
-  },
+const now = () => new Date().toISOString()
 
-  deleteAgent: (id) => {
-    const agents = get().agents.filter((agent) => agent.id !== id)
-    const chatSessions = get().chatSessions.filter(
-      (session) => session.agentId !== id,
-    )
+export const useStore = create<AppState>((set, get) => {
+  const changeChat = (id: string, change: (chat: ChatSession) => Partial<ChatSession>) =>
+    set({
+      chatSessions: get().chatSessions.map((chat) => (chat.id === id ? { ...chat, ...change(chat) } : chat)),
+    })
+
+  const setMessages = (chatId: string, change: (messages: Message[]) => Message[]) =>
+    changeChat(chatId, (chat) => {
+      const messages = change(chat.messages ?? [])
+      return { messages, messageCount: messages.length }
+    })
+
+  /** Losing this is no harm: the app then starts in another chat. */
+  const rememberOpenChats = () => {
+    const open: OpenChats = { agentId: get().currentAgentId, chatIds: get().currentChatIdsByAgent }
+    data.saveOpenChats(open).catch(() => {})
+  }
+
+  const show = (agentId: string, chatId: string | null) => {
     const currentChatIdsByAgent = { ...get().currentChatIdsByAgent }
-    delete currentChatIdsByAgent[id]
+    if (chatId) currentChatIdsByAgent[agentId] = chatId
 
-    const currentAgentId = get().currentAgentId === id ? null : get().currentAgentId
-    const currentChatId = currentAgentId
-      ? resolveCurrentChatId(chatSessions, currentAgentId, currentChatIdsByAgent)
-      : null
+    set({ currentAgentId: agentId, currentChatId: chatId, currentChatIdsByAgent })
+    rememberOpenChats()
+    if (chatId) void refreshChat(chatId)
+  }
 
-    set({
-      agents,
-      chatSessions,
-      currentAgentId,
-      currentChatId,
-      currentChatIdsByAgent,
-    })
+  const refreshChat = async (chatId: string) => {
+    const findChat = () => get().chatSessions.find((chat) => chat.id === chatId)
+    // The empty bubble that waits for the answer is only here.
+    if (!findChat() || chatId === get().answeringChatId) return
 
-    storage.saveAgents(agents)
-    storage.saveChatSessions(chatSessions)
-    saveChatUIState(currentAgentId, currentChatIdsByAgent)
-  },
+    const before = findChat()?.messages
+    set({ failedChatId: null })
 
-  setApiKeys: (keys) => {
-    const apiKeys = { ...get().apiKeys, ...keys }
-    set({ apiKeys })
-    storage.saveApiKeys(apiKeys)
-  },
-
-  createNewChat: (agentId) => {
-    const chatId = crypto.randomUUID()
-    const newChat: ChatSession = {
-      id: chatId,
-      agentId,
-      title: DEFAULT_CHAT_TITLE,
-      titleStatus: "pending",
-      titleContextKey: null,
-      messages: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+    try {
+      const messages = await data.loadMessages(chatId)
+      // Not if something was sent or changed here in the meantime.
+      if (findChat()?.messages === before) setMessages(chatId, () => messages)
+    } catch (error) {
+      console.error("The chat couldn't be loaded:", error)
+      if (!before) set({ failedChatId: chatId })
     }
+  }
 
-    const chatSessions = [...get().chatSessions, newChat]
-    const currentChatIdsByAgent = {
-      ...get().currentChatIdsByAgent,
-      [agentId]: chatId,
+  /** Shows a change at once, saves it, and takes it back if that fails. */
+  const changeMessages = async (
+    change: (messages: Message[]) => Message[],
+    save: (chatId: string, last: string) => Promise<void>,
+  ) => {
+    const { currentChatId, chatSessions } = get()
+    const before = chatSessions.find((chat) => chat.id === currentChatId)
+    const last = before?.messages?.at(-1)
+    if (!before || !last) return
+
+    setMessages(before.id, change)
+
+    try {
+      await save(before.id, last.id)
+    } catch (error) {
+      changeChat(before.id, () => before)
+      void refreshChat(before.id)
+      throw new PlainError(describe(error))
     }
+  }
 
-    set({
-      chatSessions,
-      currentAgentId: agentId,
-      currentChatId: chatId,
-      currentChatIdsByAgent,
-    })
+  return {
+    ...EMPTY,
 
-    storage.saveChatSessions(chatSessions)
-    saveChatUIState(agentId, currentChatIdsByAgent)
-
-    return chatId
-  },
-
-  addMessage: (chatId, messageData) => {
-    const message: Message = {
-      id: messageData.id || crypto.randomUUID(),
-      role: messageData.role!,
-      content: messageData.content || "",
-      timestamp: new Date().toISOString(),
-      webSearchUsed: messageData.webSearchUsed,
-    }
-
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id === chatId) {
-        const updatedMessages = [...session.messages, message]
-        const titleState = resolveChatTitleState(session, updatedMessages)
-
-        return {
-          ...session,
-          messages: updatedMessages,
-          ...titleState,
-          updatedAt: new Date().toISOString(),
-        }
-      }
-
-      return session
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-
-    return message
-  },
-
-  updateMessage: (chatId, messageId, content) => {
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id === chatId) {
-        const updatedMessages = session.messages.map((message) =>
-          message.id === messageId ? { ...message, content } : message,
-        )
-        const titleState = resolveChatTitleState(session, updatedMessages)
-
-        return {
-          ...session,
-          messages: updatedMessages,
-          ...titleState,
-          updatedAt: new Date().toISOString(),
-        }
-      }
-
-      return session
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-  },
-
-  setMessageMetadata: (chatId, messageId, metadata) => {
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id === chatId) {
-        return {
-          ...session,
-          messages: session.messages.map((message) =>
-            message.id === messageId ? { ...message, ...metadata } : message,
-          ),
-          updatedAt: new Date().toISOString(),
-        }
-      }
-
-      return session
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-  },
-
-  editMessage: (chatId, messageId, content) => {
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id === chatId) {
-        const messageIndex = session.messages.findIndex(
-          (message) => message.id === messageId,
-        )
-
-        if (messageIndex === -1) return session
-
-        const truncatedMessages = session.messages.slice(0, messageIndex + 1)
-        truncatedMessages[messageIndex] = {
-          ...truncatedMessages[messageIndex],
-          content,
-        }
-        const titleState = resolveChatTitleState(session, truncatedMessages)
-
-        return {
-          ...session,
-          messages: truncatedMessages,
-          ...titleState,
-          updatedAt: new Date().toISOString(),
-        }
-      }
-
-      return session
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-  },
-
-  deleteMessage: (chatId, messageId) => {
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id === chatId) {
-        const messages = session.messages.filter(
-          (message) => message.id !== messageId,
-        )
-        const titleState = resolveChatTitleState(session, messages)
-
-        return {
-          ...session,
-          messages,
-          ...titleState,
-          updatedAt: new Date().toISOString(),
-        }
-      }
-
-      return session
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-  },
-
-  truncateChatFromMessage: (chatId, messageId) => {
-    const chatSessions = get().chatSessions.map((session) => {
-      if (session.id !== chatId) {
-        return session
-      }
-
-      const messageIndex = session.messages.findIndex(
-        (message) => message.id === messageId,
+    start: ({ agents, chats, knowledgeBases, open, account }) => {
+      const currentAgentId = agents.some((agent) => agent.id === open.agentId) ? open.agentId : null
+      // Forgets chats that are gone.
+      const currentChatIdsByAgent = Object.fromEntries(
+        Object.entries(open.chatIds).filter(([agentId, chatId]) =>
+          chats.some((chat) => chat.id === chatId && chat.agentId === agentId),
+        ),
       )
-
-      if (messageIndex === -1) {
-        return session
-      }
-
-      const messages = session.messages.slice(0, messageIndex)
-      const titleState = resolveChatTitleState(session, messages)
-
-      return {
-        ...session,
-        messages,
-        ...titleState,
-        updatedAt: new Date().toISOString(),
-      }
-    })
-
-    set({ chatSessions })
-    storage.saveChatSessions(chatSessions)
-  },
-
-  refreshChatTitle: async (chatId) => {
-    const session = get().chatSessions.find((entry) => entry.id === chatId)
-
-    if (!session) {
-      return DEFAULT_CHAT_TITLE
-    }
-
-    const titleContext = getChatTitleContext(session.messages)
-    const titleContextKey = getChatTitleContextKey(session.messages)
-    const fallbackTitle = getFallbackChatTitle(session.messages)
-    const currentTitleStatus = getStoredTitleStatus(session)
-    const currentTitleContextKey = getStoredTitleContextKey(session)
-
-    if (!titleContext?.assistantReply) {
-      const chatSessions = updatePersistedChatTitle(
-        get().chatSessions,
-        chatId,
-        DEFAULT_CHAT_TITLE,
-        "pending",
-        titleContextKey,
-      )
-
-      if (chatSessions !== get().chatSessions) {
-        set({ chatSessions })
-        storage.saveChatSessions(chatSessions)
-      }
-
-      return DEFAULT_CHAT_TITLE
-    }
-
-    if (
-      (currentTitleStatus === "generated" || currentTitleStatus === "fallback") &&
-      currentTitleContextKey === titleContextKey &&
-      Boolean(session.title.trim())
-    ) {
-      return session.title.trim()
-    }
-
-    const nextTitle = await requestGeneratedChatTitle(
-      get().apiKeys.openai,
-      session.messages,
-    )
-    const latestSession = get().chatSessions.find((entry) => entry.id === chatId)
-
-    if (!latestSession) {
-      return nextTitle
-    }
-
-    const latestTitleContext = getChatTitleContext(latestSession.messages)
-    const latestTitleContextKey = getChatTitleContextKey(latestSession.messages)
-
-    if (!latestTitleContext?.assistantReply) {
-      const chatSessions = updatePersistedChatTitle(
-        get().chatSessions,
-        chatId,
-        DEFAULT_CHAT_TITLE,
-        "pending",
-        latestTitleContextKey,
-      )
-
-      if (chatSessions !== get().chatSessions) {
-        set({ chatSessions })
-        storage.saveChatSessions(chatSessions)
-      }
-
-      return DEFAULT_CHAT_TITLE
-    }
-
-    if (latestTitleContextKey !== titleContextKey) {
-      return latestSession.title
-    }
-
-    const nextTitleStatus =
-      nextTitle !== fallbackTitle ? "generated" : "fallback"
-    const chatSessions = updatePersistedChatTitle(
-      get().chatSessions,
-      chatId,
-      nextTitle,
-      nextTitleStatus,
-      latestTitleContextKey,
-    )
-
-    if (chatSessions !== get().chatSessions) {
-      set({ chatSessions })
-      storage.saveChatSessions(chatSessions)
-    }
-
-    return nextTitle
-  },
-
-  deleteChatSession: (id) => {
-    const sessionToDelete = get().chatSessions.find((session) => session.id === id)
-    const chatSessions = get().chatSessions.filter((session) => session.id !== id)
-    const currentChatIdsByAgent = { ...get().currentChatIdsByAgent }
-
-    if (
-      sessionToDelete &&
-      currentChatIdsByAgent[sessionToDelete.agentId] === sessionToDelete.id
-    ) {
-      const fallbackChatId = getAgentChats(
-        chatSessions,
-        sessionToDelete.agentId,
-      )[0]?.id
-
-      if (fallbackChatId) {
-        currentChatIdsByAgent[sessionToDelete.agentId] = fallbackChatId
-      } else {
-        delete currentChatIdsByAgent[sessionToDelete.agentId]
-      }
-    }
-
-    const currentAgentId = get().currentAgentId
-    const currentChatId = currentAgentId
-      ? resolveCurrentChatId(chatSessions, currentAgentId, currentChatIdsByAgent)
-      : null
-
-    set({
-      chatSessions,
-      currentChatId,
-      currentChatIdsByAgent,
-    })
-
-    storage.saveChatSessions(chatSessions)
-    saveChatUIState(currentAgentId, currentChatIdsByAgent)
-  },
-
-  setCurrentChatId: (id) => {
-    if (!id) {
-      set({ currentChatId: null })
-      saveChatUIState(get().currentAgentId, get().currentChatIdsByAgent)
-      return
-    }
-
-    const session = get().chatSessions.find((entry) => entry.id === id)
-    if (!session) {
-      return
-    }
-
-    const currentChatIdsByAgent = {
-      ...get().currentChatIdsByAgent,
-      [session.agentId]: id,
-    }
-
-    set({
-      currentAgentId: session.agentId,
-      currentChatId: id,
-      currentChatIdsByAgent,
-    })
-
-    saveChatUIState(session.agentId, currentChatIdsByAgent)
-  },
-
-  setKnowledgeBases: (knowledgeBases) => {
-    set({ knowledgeBases })
-    storage.saveKnowledgeBases(knowledgeBases)
-  },
-
-  addKnowledgeBase: (base) => {
-    const knowledgeBases = [...get().knowledgeBases, base]
-    set({ knowledgeBases })
-    storage.saveKnowledgeBases(knowledgeBases)
-  },
-
-  updateKnowledgeBase: (id, updatedBase) => {
-    const knowledgeBases = get().knowledgeBases.map((base) =>
-      base.id === id
-        ? { ...base, ...updatedBase, updatedAt: new Date().toISOString() }
-        : base,
-    )
-    set({ knowledgeBases })
-    storage.saveKnowledgeBases(knowledgeBases)
-  },
-
-  deleteKnowledgeBase: (id) => {
-    const knowledgeBases = get().knowledgeBases.filter((base) => base.id !== id)
-    set({ knowledgeBases })
-    storage.saveKnowledgeBases(knowledgeBases)
-  },
-
-  setCurrentAgentId: (id) => {
-    if (!id) {
-      set({
-        currentAgentId: null,
-        currentChatId: null,
-      })
-      saveChatUIState(null, get().currentChatIdsByAgent)
-      return
-    }
-
-    const currentChatIdsByAgent = { ...get().currentChatIdsByAgent }
-    const currentChatId = resolveCurrentChatId(
-      get().chatSessions,
-      id,
-      currentChatIdsByAgent,
-    )
-
-    if (currentChatId) {
-      currentChatIdsByAgent[id] = currentChatId
+      const currentChatId = currentAgentId && pickChat(chats, currentAgentId, currentChatIdsByAgent)
 
       set({
-        currentAgentId: id,
+        loaded: true,
+        account: account ?? null,
+        agents,
+        chatSessions: chats,
+        knowledgeBases,
+        currentAgentId,
         currentChatId,
         currentChatIdsByAgent,
       })
+      if (currentChatId) void refreshChat(currentChatId)
+    },
 
-      saveChatUIState(id, currentChatIdsByAgent)
-      return
-    }
+    refreshAgents: async () => {
+      // Nobody should wait long for a form. Without an answer, it shows what this page knows.
+      const agents = await atMost(3_000, data.loadAgents()).catch(() => undefined)
+      if (agents) set({ agents })
+    },
 
-    set({
-      currentAgentId: id,
-      currentChatId: null,
-      currentChatIdsByAgent,
-    })
+    addAgent: async (agent) => {
+      await data.addAgent(agent)
+      set({ agents: [...get().agents, agent] })
+    },
 
-    saveChatUIState(id, currentChatIdsByAgent)
-    get().createNewChat(id)
-  },
+    updateAgent: async (id, changes) => {
+      const dated = { ...changes, updatedAt: now() }
+      await data.updateAgent(id, dated)
+      set({ agents: get().agents.map((agent) => (agent.id === id ? { ...agent, ...dated } : agent)) })
+    },
 
-  loadFromStorage: () => {
-    const agents = storage.getAgents()
-    const apiKeys = storage.getApiKeys()
-    const storedChatSessions = storage.getChatSessions()
-    const chatSessions = storedChatSessions.map((session) =>
-      hydrateStoredChatTitle(session),
-    )
-    const knowledgeBases = storage.getKnowledgeBases()
-    const chatUIState = storage.getChatUIState()
+    deleteAgent: async (id) => {
+      await data.deleteAgent(id)
 
-    const currentChatIdsByAgent = sanitizeChatIdsByAgent(
-      agents,
-      chatSessions,
-      chatUIState.currentChatIdsByAgent,
-    )
-    const currentAgentId = agents.some(
-      (agent) => agent.id === chatUIState.currentAgentId,
-    )
-      ? chatUIState.currentAgentId
-      : null
-    const currentChatId = currentAgentId
-      ? resolveCurrentChatId(chatSessions, currentAgentId, currentChatIdsByAgent)
-      : null
+      const { agents, chatSessions, currentAgentId, currentChatId } = get()
+      const { [id]: _gone, ...currentChatIdsByAgent } = get().currentChatIdsByAgent
+      const wasOpen = currentAgentId === id
 
-    set({
-      agents,
-      apiKeys,
-      chatSessions,
-      knowledgeBases,
-      currentAgentId,
-      currentChatId,
-      currentChatIdsByAgent,
-    })
+      set({
+        agents: agents.filter((agent) => agent.id !== id),
+        chatSessions: chatSessions.filter((chat) => chat.agentId !== id),
+        currentAgentId: wasOpen ? null : currentAgentId,
+        currentChatId: wasOpen ? null : currentChatId,
+        currentChatIdsByAgent,
+      })
+      rememberOpenChats()
+    },
 
-    if (chatSessions.some((session, index) => session !== storedChatSessions[index])) {
-      storage.saveChatSessions(chatSessions)
-    }
+    setCurrentAgentId: (id) => show(id, pickChat(get().chatSessions, id, get().currentChatIdsByAgent)),
 
-    saveChatUIState(currentAgentId, currentChatIdsByAgent)
-  },
-}))
+    setCurrentChatId: (id) => {
+      const chat = get().chatSessions.find((entry) => entry.id === id)
+      if (chat) show(chat.agentId, id)
+    },
+
+    startNewChat: () => set({ currentChatId: null }),
+
+    refreshChat,
+
+    sendMessage: async (content, webSearch, replaces) => {
+      const { agents, chatSessions, currentAgentId, currentChatId, answeringChatId } = get()
+      const agent = agents.find((entry) => entry.id === currentAgentId)
+      if (!agent || answeringChatId) return
+
+      const before = chatSessions.find((chat) => chat.id === currentChatId)
+      const earlier = before?.messages ?? []
+      const cutAt = replaces ? earlier.findIndex((message) => message.id === replaces) : -1
+      const chatId = before?.id ?? crypto.randomUUID()
+      const answerId = crypto.randomUUID()
+      const message: Message = {
+        id: crypto.randomUUID(),
+        role: "user",
+        content,
+        timestamp: now(),
+        webSearchUsed: webSearch,
+      }
+      const messages = [
+        ...(cutAt === -1 ? earlier : earlier.slice(0, cutAt)),
+        message,
+        { id: answerId, role: "assistant" as const, content: "", timestamp: now() },
+      ]
+      const chat: ChatSession = {
+        id: chatId,
+        agentId: agent.id,
+        title: DEFAULT_CHAT_TITLE,
+        createdAt: message.timestamp,
+        ...before,
+        messages,
+        messageCount: messages.length,
+        updatedAt: message.timestamp,
+      }
+
+      const changeAnswer = (change: (answer: Message) => Message) =>
+        setMessages(chatId, (list) => list.map((entry) => (entry.id === answerId ? change(entry) : entry)))
+
+      set({
+        chatSessions: [...chatSessions.filter((entry) => entry.id !== chatId), chat],
+        currentChatId: chatId,
+        currentChatIdsByAgent: { ...get().currentChatIdsByAgent, [agent.id]: chatId },
+        answeringChatId: chatId,
+      })
+
+      try {
+        const answer = await data.ask(
+          {
+            agent,
+            chatId,
+            message,
+            answerId,
+            webSearch,
+            last: earlier.at(-1)?.id,
+            replaces: cutAt === -1 ? undefined : replaces,
+          },
+          {
+            onText: (text) => changeAnswer((shown) => ({ ...shown, content: shown.content + text })),
+            onTitle: (title) => changeChat(chatId, () => ({ title })),
+          },
+        )
+        changeAnswer(() => answer)
+        set({ answeringChatId: null })
+        rememberOpenChats()
+      } catch (error) {
+        set({ answeringChatId: null })
+        const wasDeleted = !get().chatSessions.some((entry) => entry.id === chatId)
+        if (wasDeleted) return
+
+        if (error instanceof AskError && error.saved) {
+          // Keeps what has arrived. An empty bubble goes, and the question then offers "Try again".
+          setMessages(chatId, (list) =>
+            list.flatMap((entry) =>
+              entry.id !== answerId ? [entry] : entry.content.trim() ? [{ ...entry, cutOff: true }] : [],
+            ),
+          )
+        } else {
+          set({
+            chatSessions: [
+              ...get().chatSessions.filter((entry) => entry.id !== chatId),
+              ...(before ? [before] : []),
+            ],
+            currentChatId: get().currentChatId === chatId ? (before?.id ?? null) : get().currentChatId,
+          })
+        }
+
+        void refreshChat(chatId)
+        throw error
+      }
+    },
+
+    updateMessage: (messageId, content) =>
+      changeMessages(
+        (messages) => messages.map((message) => (message.id === messageId ? { ...message, content } : message)),
+        (chatId) => data.updateMessage(chatId, messageId, content),
+      ),
+
+    deleteMessage: (messageId) =>
+      changeMessages(
+        (messages) => messages.filter((message) => message.id !== messageId),
+        (chatId) => data.deleteMessage(chatId, messageId),
+      ),
+
+    truncateChatFromMessage: (messageId) =>
+      changeMessages(
+        (messages) => messages.slice(0, messages.findIndex((message) => message.id === messageId)),
+        (chatId, last) => data.deleteMessagesFrom(chatId, messageId, last),
+      ),
+
+    deleteChatSession: async (id) => {
+      const { chatSessions, currentChatId } = get()
+      const deleted = chatSessions.find((chat) => chat.id === id)
+      if (!deleted) return
+
+      const left = chatSessions.filter((chat) => chat.id !== id)
+      set({ chatSessions: left })
+      if (currentChatId === id) show(deleted.agentId, pickChat(left, deleted.agentId, {}))
+
+      try {
+        await data.deleteChat(id)
+      } catch (error) {
+        set({ chatSessions: [...get().chatSessions, deleted] })
+        throw new PlainError(describe(error))
+      }
+    },
+  }
+})

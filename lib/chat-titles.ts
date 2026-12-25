@@ -1,216 +1,72 @@
-import type { Message } from './types';
+import { DEFAULT_MODEL } from "./ai/models"
+import type { Question } from "./ai/run"
 
-export const DEFAULT_CHAT_TITLE = 'New Chat';
-export const CHAT_TITLE_MODEL = 'gpt-4.1-mini';
+export const DEFAULT_CHAT_TITLE = "New Chat"
 
-const FALLBACK_CHAT_TITLE_MAX_WORDS = 9;
-const FALLBACK_CHAT_TITLE_MAX_LENGTH = 60;
-const GENERATED_CHAT_TITLE_MAX_WORDS = 4;
-const GENERATED_CHAT_TITLE_MAX_LENGTH = 32;
+const LONGEST_FALLBACK = { words: 9, letters: 60 }
+const LONGEST_TITLE = { words: 4, letters: 32 }
 
-export interface ChatTitleContext {
-  userPrompt: string;
-  assistantReply: string | null;
+const INSTRUCTIONS = [
+  "You generate navigation labels for saved chats.",
+  "Read the user's initial request and the assistant's first complete reply.",
+  "Return the shortest simple title that still identifies the topic and outcome.",
+  "Use 2 to 4 words when possible.",
+  "Do not copy the user's prompt verbatim unless it is already a short plain topic.",
+  "Prefer a distilled topic label with a tiny outcome hint.",
+  "Avoid punctuation, quotes, filler words, and sentence fragments.",
+  "Return only the title text.",
+].join(" ")
+
+const toPlainText = (text: string) =>
+  text
+    .replace(/\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/[`*_>#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+/** What to ask the AI for a title. The beginning of a long text says enough about its topic. */
+export const titleQuestion = (question: string, answer: string): Omit<Question, "apiKey"> => ({
+  model: DEFAULT_MODEL,
+  instructions: INSTRUCTIONS,
+  turns: [
+    {
+      role: "user",
+      content: `Initial user request:\n${toPlainText(question).slice(0, 4_000)}\n\nInitial assistant reply:\n${toPlainText(answer).slice(0, 4_000)}`,
+    },
+  ],
+  maxOutputTokens: 100,
+})
+
+/** The AI's answer, made short enough for the list. Falls back to the first words of the question. */
+export function toTitle(answer: string, question: string) {
+  const title = toPlainText(answer.split(/\r?\n/u)[0] ?? "")
+    .replace(/^[\s"',:;.!?-]+|[\s"',:;.!?-]+$/g, "")
+    .split(" ")
+    .slice(0, LONGEST_TITLE.words)
+    .join(" ")
+    .slice(0, LONGEST_TITLE.letters)
+    .replace(/[\s,:;.!?-]+$/, "")
+
+  return title || titleFromQuestion(question)
 }
 
-const normalizeTitleSource = (value: string) =>
-  value
-    .replace(/\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/[`*_>#-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** For when the AI can't be asked: the first words of the question, without "Can you help me to". */
+export function titleFromQuestion(question: string) {
+  const text = toPlainText(question)
+  const core =
+    text
+      .replace(/^(please\s+)?(?:can|could|would|will)\s+you\s+/i, "")
+      .replace(/^(please\s+)?help\s+me\s+(?:to\s+)?/i, "")
+      .replace(/^(please\s+)?i\s+need\s+(?:you\s+to\s+)?/i, "")
+      .replace(/^(please\s+)?let'?s\s+/i, "")
+      .trim() || text
+  const sentence = core.split(/(?:[.!?](?:\s|$)|\s-\s|\s\|\s)/)[0]?.trim() || core
+  const start = sentence.split(" ").slice(0, LONGEST_FALLBACK.words).join(" ")
+  const title = start
+    .slice(0, LONGEST_FALLBACK.letters)
+    .replace(/[,:;.!?-]+$/, "")
+    .trim()
 
-const trimTitle = (
-  value: string,
-  maxLength: number,
-  shouldEllipsize: boolean,
-) => {
-  const trimmed = value
-    .slice(0, maxLength)
-    .replace(/[,:;.!?-]+$/, '')
-    .trim();
-
-  if (!trimmed) {
-    return DEFAULT_CHAT_TITLE;
-  }
-
-  return shouldEllipsize ? `${trimmed}...` : trimmed;
-};
-
-const summarizeFallbackTitle = (content: string) => {
-  const normalized = normalizeTitleSource(content);
-
-  if (!normalized) {
-    return DEFAULT_CHAT_TITLE;
-  }
-
-  const withoutPreface = normalized
-    .replace(/^(please\s+)?(?:can|could|would|will)\s+you\s+/i, '')
-    .replace(/^(please\s+)?help\s+me\s+(?:to\s+)?/i, '')
-    .replace(/^(please\s+)?i\s+need\s+(?:you\s+to\s+)?/i, '')
-    .replace(/^(please\s+)?let'?s\s+/i, '')
-    .trim();
-
-  const baseText = withoutPreface || normalized;
-  const firstClause =
-    baseText.split(/(?:[.!?](?:\s|$)|\s-\s|\s\|\s)/)[0]?.trim() || baseText;
-  const words = firstClause.split(' ').filter(Boolean);
-  const wordLimited = words.slice(0, FALLBACK_CHAT_TITLE_MAX_WORDS).join(' ');
-  const candidateTitle = wordLimited || firstClause;
-  const shouldEllipsize =
-    words.length > FALLBACK_CHAT_TITLE_MAX_WORDS ||
-    firstClause.length > wordLimited.length ||
-    candidateTitle.length > FALLBACK_CHAT_TITLE_MAX_LENGTH;
-
-  return trimTitle(
-    candidateTitle,
-    FALLBACK_CHAT_TITLE_MAX_LENGTH,
-    shouldEllipsize,
-  );
-};
-
-export function getFallbackChatTitleFromPrompt(prompt: string): string {
-  return summarizeFallbackTitle(prompt);
-}
-
-const getFirstMeaningfulAssistantReply = (
-  messages: Message[],
-  startIndex: number,
-) => {
-  for (let index = startIndex + 1; index < messages.length; index += 1) {
-    const message = messages[index];
-
-    if (message.role !== 'assistant') {
-      continue;
-    }
-
-    const normalizedContent = normalizeTitleSource(message.content);
-    if (!normalizedContent) {
-      continue;
-    }
-
-    return {
-      id: message.id,
-      content: normalizedContent,
-    };
-  }
-
-  return null;
-};
-
-export function getChatTitleContext(
-  messages: Message[],
-): ChatTitleContext | null {
-  for (let index = 0; index < messages.length; index += 1) {
-    const message = messages[index];
-
-    if (message.role !== 'user') {
-      continue;
-    }
-
-    const normalizedPrompt = normalizeTitleSource(message.content);
-    if (!normalizedPrompt) {
-      continue;
-    }
-
-    const firstAssistantReply = getFirstMeaningfulAssistantReply(
-      messages,
-      index,
-    );
-
-    return {
-      userPrompt: normalizedPrompt,
-      assistantReply: firstAssistantReply?.content ?? null,
-    };
-  }
-
-  return null;
-}
-
-export function getChatTitleContextKey(messages: Message[]): string | null {
-  const context = getChatTitleContext(messages);
-
-  if (!context) {
-    return null;
-  }
-
-  return JSON.stringify(context);
-}
-
-export function getFallbackChatTitle(messages: Message[]): string {
-  const context = getChatTitleContext(messages);
-
-  if (!context) {
-    return DEFAULT_CHAT_TITLE;
-  }
-
-  return summarizeFallbackTitle(context.userPrompt);
-}
-
-export function sanitizeGeneratedChatTitle(value: string): string {
-  const normalized = normalizeTitleSource(value.split(/\r?\n/u)[0] ?? value)
-    .replace(/^["'`]+|["'`]+$/g, '')
-    .replace(/^[\s,:;.!?-]+|[\s,:;.!?-]+$/g, '')
-    .trim();
-
-  if (!normalized) {
-    return DEFAULT_CHAT_TITLE;
-  }
-
-  const words = normalized.split(' ').filter(Boolean);
-  const candidateTitle = words
-    .slice(0, GENERATED_CHAT_TITLE_MAX_WORDS)
-    .join(' ')
-    .slice(0, GENERATED_CHAT_TITLE_MAX_LENGTH)
-    .replace(/[,:;.!?-]+$/, '')
-    .trim();
-
-  return candidateTitle || DEFAULT_CHAT_TITLE;
-}
-
-interface ChatTitleResponse {
-  title?: string;
-}
-
-export async function requestGeneratedChatTitle(
-  apiKey: string,
-  messages: Message[],
-): Promise<string> {
-  const context = getChatTitleContext(messages);
-  const fallbackTitle = getFallbackChatTitle(messages);
-
-  if (!context?.assistantReply) {
-    return fallbackTitle;
-  }
-
-  if (!apiKey || !apiKey.startsWith('sk-')) {
-    return fallbackTitle;
-  }
-
-  try {
-    const response = await fetch('/api/openai/chat-title', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-      },
-      body: JSON.stringify(context),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `OpenAI title API error: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const data: ChatTitleResponse = await response.json();
-    const generatedTitle = sanitizeGeneratedChatTitle(data.title || '');
-
-    return generatedTitle === DEFAULT_CHAT_TITLE
-      ? fallbackTitle
-      : generatedTitle;
-  } catch (error) {
-    console.warn('[Chat Titles] Falling back to heuristic title.', error);
-    return fallbackTitle;
-  }
+  if (!title) return DEFAULT_CHAT_TITLE
+  return sentence.length > start.length || start.length > LONGEST_FALLBACK.letters ? `${title}...` : title
 }

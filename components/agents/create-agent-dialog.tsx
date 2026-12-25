@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { ModelSelect } from "@/components/agents/model-select"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -17,16 +18,17 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
-import { Plus, RefreshCw, Sparkles } from "lucide-react"
+import { Plus, Sparkles } from "lucide-react"
 import { useStore } from "@/lib/store"
+import { useSave } from "@/hooks/use-save"
 import { useToast } from "@/hooks/use-toast"
-import { useOpenAIModels } from "@/hooks/use-openai-models"
+import { currentModel, DEFAULT_MODEL } from "@/lib/ai/models"
 import type { Agent } from "@/lib/types"
 
 export function CreateAgentDialog() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
-  const [model, setModel] = useState("gpt-4o-mini")
+  const [model, setModel] = useState(DEFAULT_MODEL)
   const [systemPrompt, setSystemPrompt] = useState(
     "You are an expert Upwork freelancer. Help create professional cover letters and proposals tailored to job descriptions. Be concise, professional, and highlight relevant experience.",
   )
@@ -34,12 +36,13 @@ export function CreateAgentDialog() {
   const [enableWebSearch, setEnableWebSearch] = useState(false)
   const [enableFileUpload, setEnableFileUpload] = useState(false)
   const [temperature, setTemperature] = useState(0.7)
+  const [isSaving, setIsSaving] = useState(false)
 
   const { addAgent, knowledgeBases } = useStore()
   const { toast } = useToast()
-  const { models: openaiModels, isLoading: modelsLoading, refresh: refreshModels } = useOpenAIModels()
+  const save = useSave()
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!name.trim()) {
       toast({
         title: "Name required",
@@ -71,16 +74,19 @@ export function CreateAgentDialog() {
       updatedAt: new Date().toISOString(),
     }
 
-    addAgent(newAgent)
-
-    toast({
+    setIsSaving(true)
+    const saved = await save(() => addAgent(newAgent), {
       title: "Agent created!",
       description: `${name} has been created successfully.`,
     })
+    setIsSaving(false)
+
+    // The form then stays filled in.
+    if (!saved) return
 
     // Reset form
     setName("")
-    setModel("gpt-4o-mini")
+    setModel(DEFAULT_MODEL)
     setSystemPrompt(
       "You are an expert Upwork freelancer. Help create professional cover letters and proposals tailored to job descriptions. Be concise, professional, and highlight relevant experience.",
     )
@@ -117,6 +123,7 @@ export function CreateAgentDialog() {
             <Input
               id="agent-name"
               placeholder="e.g., John - Full Stack Developer"
+              maxLength={200}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="h-12 rounded-2xl border-border/70 bg-background/60"
@@ -124,34 +131,14 @@ export function CreateAgentDialog() {
           </div>
 
           <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="model">OpenAI Model</Label>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => refreshModels()}
-                className="h-8 rounded-xl text-xs"
-                disabled={modelsLoading}
-              >
-                <RefreshCw className={`mr-1 h-3 w-3 ${modelsLoading ? "animate-spin" : ""}`} />
-                {modelsLoading ? "Syncing..." : "Refresh"}
-              </Button>
-            </div>
-            <Select value={model} onValueChange={setModel} disabled={modelsLoading}>
-              <SelectTrigger id="model" className="h-12 rounded-2xl border-border/70 bg-background/60">
-                <SelectValue placeholder={modelsLoading ? "Loading models..." : "Select a model"} />
-              </SelectTrigger>
-              <SelectContent>
-                {openaiModels.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Models are synced from your OpenAI account. Make sure your API key is configured in Settings.
-            </p>
+            <Label htmlFor="model">OpenAI Model</Label>
+            <ModelSelect
+              id="model"
+              value={model}
+              onChange={setModel}
+              className="h-12 rounded-2xl border-border/70 bg-background/60"
+            />
+            <p className="text-xs text-muted-foreground">{currentModel(model).hint}</p>
           </div>
 
           <div className="space-y-2 rounded-[1.5rem] border border-border/70 bg-card/70 p-5">
@@ -219,7 +206,7 @@ export function CreateAgentDialog() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="enable-web-search">Enable Web Search</Label>
-                <p className="text-sm text-muted-foreground">Allow agent to search the web (coming soon)</p>
+                <p className="text-sm text-muted-foreground">Adds a Web button to the chat. OpenAI charges about 1 cent per search.</p>
               </div>
               <Switch id="enable-web-search" checked={enableWebSearch} onCheckedChange={setEnableWebSearch} />
             </div>
@@ -230,7 +217,9 @@ export function CreateAgentDialog() {
           <Button variant="outline" className="rounded-2xl border-border/70 bg-transparent" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button className="rounded-2xl px-5" onClick={handleCreate}>Create Agent</Button>
+          <Button className="rounded-2xl px-5" onClick={handleCreate} disabled={isSaving}>
+            Create Agent
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

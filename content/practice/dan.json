@@ -1,0 +1,15 @@
+{
+  "id": "dan",
+  "name": "Dan",
+  "who": "Founder of a small fitness app in Austin, US. Busy, means well. Has a seven-year-old daughter.",
+  "writes": "Very short: often three words, rarely more than nine. No capitals, hardly any commas, never an exclamation mark.",
+  "likes": "Short answers with a time in them. Now and then a joke.",
+  "tellsTheTruthTo": "Sam, his co-founder. They write to each other like old friends.",
+  "neverSays": "Anything about your English, your country or your level. He never laughs at your words. He never calls you he, she or guy, but my dev or this one.",
+  "ifTheAiFails": { "warmer": "nice", "same": "ok", "cooler": "hm. ok", "quote": "thats what i got back" },
+  "painfulNews": {
+    "says": ["oh man. im so sorry", "dont worry about work"],
+    "flip": [["Dan", "my web dev is having a rough time"], ["Sam", "oh no. anything we can do"], ["Dan", "said not to worry about work"]],
+    "result": { "agreedOn": "nothing, and that's fine", "feelsNow": "on your side" }
+  }
+}

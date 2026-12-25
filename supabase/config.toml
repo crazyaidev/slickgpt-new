@@ -1,0 +1,54 @@
+# What this app needs from Supabase's sign-in service. "config push" writes it into a project, shows every change
+# first, and leaves all other settings as they are. README.md in this folder explains how.
+# The names in env(...) come from the file supabase/.env, which never leaves your computer.
+
+[auth]
+# The address of the app. The invitation email links to it.
+site_url = "env(APP_ADDRESS)"
+# Nobody can sign up by themselves. People who are invited can still join.
+# Before you change this, the four sign-in forms need a robot check.
+enable_signup = false
+# The same number as PASSWORD_LENGTH in lib/auth.ts.
+minimum_password_length = 8
+
+[auth.rate_limit]
+# Emails per hour, for everybody together. Without this line, Supabase would stay at 2.
+email_sent = 30
+
+[auth.email]
+# Nobody can sign in before their email address is confirmed.
+enable_confirmations = true
+# A new email address needs two codes: one from the old mailbox and one from the new one.
+double_confirm_changes = true
+require_current_password = true
+# The same number as CODE_LENGTH in lib/auth.ts. Nobody counts wrong tries, so 6 digits could be guessed.
+otp_length = 8
+# In seconds.
+otp_expiry = 3600
+
+# For Resend. Another email service has another host, port and user.
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(EMAIL_KEY)"
+admin_email = "env(EMAIL_SENDER)"
+sender_name = "SlickGPT"
+
+# The emails contain codes and no one-time links, because some mail scanners open every link and use it up.
+[auth.email.template.confirmation]
+subject = "Your code for SlickGPT"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Your code to set a new password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Your code to change your email address"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.invite]
+subject = "You're invited to SlickGPT"
+content_path = "./supabase/templates/invite.html"

@@ -2,14 +2,16 @@
 
 import type React from 'react';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { MessageSquare, PenSquare, Search, Trash2, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useStore } from '@/lib/store';
+import { useSave } from '@/hooks/use-save';
+import { data } from '@/lib/data';
+import { byLatest, useStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 interface ChatHistorySidebarProps {
@@ -23,10 +25,34 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
     chatSessions,
     currentChatId,
     setCurrentChatId,
-    createNewChat,
+    startNewChat,
     deleteChatSession,
   } = useStore();
+  const save = useSave();
   const [query, setQuery] = useState('');
+  const [foundIds, setFoundIds] = useState<string[]>([]);
+  const normalizedQuery = query.trim().toLowerCase();
+
+  // Titles are searched right here. Messages are not all here, so the data layer looks through them.
+  useEffect(() => {
+    setFoundIds([]);
+    if (!normalizedQuery || !currentAgentId) return;
+
+    let isCurrent = true;
+    const timer = setTimeout(() => {
+      data
+        .searchChats(currentAgentId, normalizedQuery)
+        .then((ids) => {
+          if (isCurrent) setFoundIds(ids);
+        })
+        .catch((error) => console.error('The search failed:', error));
+    }, 250);
+
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [normalizedQuery, currentAgentId]);
 
   if (!currentAgentId) {
     return null;
@@ -37,33 +63,32 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
     return null;
   }
 
-  const agentChats = [...chatSessions]
+  const agentChats = chatSessions
     .filter((session) => session.agentId === currentAgentId)
-    .sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-    );
-
-  const normalizedQuery = query.trim().toLowerCase();
+    .sort(byLatest);
   const filteredChats = normalizedQuery
-    ? agentChats.filter((session) => {
-        const matchesTitle = session.title.toLowerCase().includes(normalizedQuery);
-        const matchesMessage = session.messages.some((message) =>
-          message.content.toLowerCase().includes(normalizedQuery),
-        );
-
-        return matchesTitle || matchesMessage;
-      })
+    ? agentChats.filter(
+        (session) =>
+          session.title.toLowerCase().includes(normalizedQuery) ||
+          foundIds.includes(session.id),
+      )
     : agentChats;
 
   const handleNewChat = () => {
-    createNewChat(currentAgentId);
+    startNewChat();
     onClose?.();
   };
 
-  const handleDeleteChat = (chatId: string, event: React.MouseEvent) => {
+  const handleDeleteChat = (
+    chatId: string,
+    title: string,
+    event: React.MouseEvent,
+  ) => {
     event.stopPropagation();
-    deleteChatSession(chatId);
+
+    if (confirm(`Delete “${title}” with all its messages?`)) {
+      void save(() => deleteChatSession(chatId));
+    }
   };
 
   const handleSelectChat = (chatId: string) => {
@@ -189,7 +214,7 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
                         {displayTitle}
                       </p>
                       <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {renderRelativeTime(session.updatedAt)} / {session.messages.length}{' '}
+                        {renderRelativeTime(session.updatedAt)} / {session.messageCount}{' '}
                         messages
                       </p>
                     </div>
@@ -200,7 +225,9 @@ export function ChatHistorySidebar({ onClose }: ChatHistorySidebarProps) {
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 rounded-full opacity-100 transition-opacity hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
-                      onClick={(event) => handleDeleteChat(session.id, event)}
+                      onClick={(event) =>
+                        handleDeleteChat(session.id, displayTitle, event)
+                      }
                       aria-label={`Delete ${chatTitle}`}
                     >
                       <Trash2 className="h-4 w-4" />

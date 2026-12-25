@@ -32,29 +32,25 @@ export interface Message {
   webSearchUsed?: boolean
   citations?: URLCitation[]
   sources?: WebSearchSource[]
+  /** The answer stopped before it was finished. */
+  cutOff?: boolean
 }
 
 export interface ChatSession {
   id: string
   agentId: string
   title: string
-  titleStatus?: "pending" | "fallback" | "generated"
-  titleContextKey?: string | null
-  messages: Message[]
+  /** Missing until someone opens the chat. */
+  messages?: Message[]
+  messageCount: number
   createdAt: string
   updatedAt: string
-}
-
-export interface Settings {
-  openaiApiKey: string
-  webSearchApiKey: string
 }
 
 export interface KnowledgeBase {
   id: string
   name: string
   description: string
-  documents: VectorDocument[]
   createdAt: string
   updatedAt: string
 }
@@ -62,7 +58,6 @@ export interface KnowledgeBase {
 export interface VectorDocument {
   id: string
   content: string
-  embedding?: number[]
   metadata: {
     source: string
     type: "url" | "file"

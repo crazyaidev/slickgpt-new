@@ -1,0 +1,55 @@
+{
+  "id": "dan-2",
+  "kind": "story",
+  "client": "dan",
+  "move": "late",
+  "budget": { "atLeast": 2, "atMost": 4, "because": "Dan's next meeting starts in ten minutes." },
+  "briefing": {
+    "facts": ["Sign-up page: promised for today", "Problem: the form doesn't work on iPhones", "New time: tomorrow, 10 am Dan's time"],
+    "job": "Tell him it's late, and when he'll have it."
+  },
+  "jobIsDone": "He knows it won't be ready today, and that he'll have it tomorrow at 10. After 'tomorrow' or 'tomorrow morning' it isn't done yet, and Dan asks 'what time'.",
+  "gaveAwayIf": "The learner offers a discount, or agrees to extra work, such as the promo code box, without a price.",
+  "badPromiseIf": "The learner says it will be ready today.",
+  "openings": {
+    "first": ["eta?"],
+    "warm": ["hey hows it going. eta on the sign up page?"],
+    "fine": ["eta?"],
+    "cool": ["eta?", "need it today"],
+    "gave": ["eta? also could u add a promo code box while ur in there"]
+  },
+  "extra": {
+    "gave": { "fact": "Promo code box: not in the deal. An extra $50", "job": "Tell him it's late, and when he'll have it. The box isn't free." }
+  },
+  "secret": {
+    "truth": "Dan has already told an investor that the page is finished. The demo is tomorrow at 2.",
+    "beforeTheHunch": "got a demo at 2 tmrw btw",
+    "ifHeOpensUp": "my kid made me a good luck card lol"
+  },
+  "hunch": {
+    "question": "What's going on with Dan?",
+    "answers": ["He's annoyed with you", "He's nervous about something", "He wants to pay less", "Nothing, he's just busy"],
+    "right": 1
+  },
+  "hints": {
+    "aim": "Say it's not today. Then say when.",
+    "start": "Sorry Dan, not today…",
+    "fullLines": ["Not today, sorry. You'll have it ____.", "The form doesn't work on iPhones yet, so I need a little longer. It'll be ready ____."]
+  },
+  "flip": {
+    "warm": [["Sam", "is the sign up page done"], ["Dan", "not today. 10am tmrw"], ["Sam", "investor demo is 2 tmrw right"], ["Dan", "yep. told him its done already 😬"], ["Sam", "DAN"], ["Dan", "its fine. we got 4 hours"], ["quote"]],
+    "fine": [["Sam", "is the sign up page done"], ["quote"], ["Sam", "investor demo is 2 tmrw right"], ["Dan", "yep. told him its done already 😬"], ["Sam", "DAN"], ["Dan", "ok its 10am. we're good"], ["quote"]],
+    "gave": [["Sam", "is the sign up page done"], ["Dan", "10am tmrw. and i got a deal"], ["quote"], ["Sam", "nice"], ["Dan", "didnt even have to push 😎"]],
+    "rude": [["Sam", "is the sign up page done"], ["Dan", "10am tmrw"], ["quote"], ["Sam", "wow ok"], ["Dan", "yeah. at least i know when"]],
+    "promised": [["Sam", "is the sign up page done"], ["Dan", "supposedly today"], ["quote"], ["Sam", "u believe that?"], ["Dan", "i have to. told the investor its done already 😬"], ["Sam", "DAN"]],
+    "cool": [["Sam", "is the sign up page done"], ["quote"], ["Sam", "will we have it for the demo"], ["Dan", "cant count on it. and i told the investor its done already 😬"], ["Sam", "DAN"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "tomorrow at 10", "feelsNow": "relieved, and glad he hired you" },
+    "fine": { "agreedOn": "tomorrow at 10", "feelsNow": "OK with it" },
+    "gave": { "agreedOn": "tomorrow at 10, and you gave something away", "feelsNow": "happy. He'll ask again" },
+    "rude": { "agreedOn": "tomorrow at 10", "feelsNow": "annoyed, but he knows when" },
+    "promised": { "agreedOn": "today, which you can't do", "feelsNow": "happy, until tonight" },
+    "cool": { "agreedOn": "nothing he can plan with", "feelsNow": "worried about his demo" }
+  }
+}

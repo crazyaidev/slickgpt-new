@@ -1,0 +1,47 @@
+{
+  "id": "dan-3",
+  "kind": "story",
+  "client": "dan",
+  "move": "interest",
+  "smallTalk": true,
+  "budget": { "atLeast": 2, "atMost": 3, "because": "The second half starts in a minute." },
+  "briefing": {
+    "facts": ["Saturday afternoon. The sign-up page is live, and nothing is urgent", "Your weekend: say what's true, or use this: you're fixing your bike, and it isn't going well"],
+    "job": "Tell him one thing about your weekend, and ask one thing about his."
+  },
+  "jobIsDone": "The learner said something about their own weekend AND asked about, or reacted to, Dan's weekend, such as the game or his kid.",
+  "gaveAwayIf": null,
+  "badPromiseIf": null,
+  "openings": {
+    "first": ["at my kids game. bored. hows ur weekend"],
+    "warm": ["u said 10 and it was 10 👌", "at my kids game now. bored. hows ur weekend"],
+    "fine": ["at my kids game. bored. hows ur weekend"],
+    "cool": ["stuck at my kids game. long day. hows ur weekend"],
+    "gave": ["thx again for the extra 😎", "at my kids game. bored. hows ur weekend"]
+  },
+  "secret": {
+    "truth": "Nothing. He's bored, and he likes you enough to write.",
+    "beforeTheHunch": "second half in a min",
+    "ifHeOpensUp": "shes 7. mostly picks flowers"
+  },
+  "hunch": {
+    "question": "What's going on with Dan?",
+    "answers": ["He's checking if you work on weekends", "He has a new job for you", "He's unhappy with the page", "Nothing, he's just bored"],
+    "right": 3
+  },
+  "hints": {
+    "aim": "Tell him one small thing about your weekend. Then ask about the game.",
+    "start": "Ha, hang in there…",
+    "fullLines": ["Pretty quiet, I'm ____. Who's winning?", "Nothing special, just ____. How old is your kid?"]
+  },
+  "flip": {
+    "warm": [["quote"], ["Sam", "whos this"], ["Dan", "my web dev. i like this one"]],
+    "fine": [["Sam", "r u working on a saturday??"], ["Dan", "nah. asked my web dev how the weekend was going"], ["quote"], ["Dan", "anyway. second half"]],
+    "rude": [["Sam", "r u working on a saturday??"], ["Dan", "nah. tried to chat with my web dev"], ["quote"], ["Sam", "ouch"], ["Dan", "yeah ok. back to the game"]]
+  },
+  "result": {
+    "warm": { "agreedOn": "nothing, and that's fine", "feelsNow": "in a better mood" },
+    "fine": { "agreedOn": "nothing, and that's fine", "feelsNow": "still bored" },
+    "rude": { "agreedOn": "nothing, and that's fine", "feelsNow": "sorry he asked" }
+  }
+}

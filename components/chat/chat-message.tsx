@@ -22,20 +22,23 @@ import { cn } from "@/lib/utils"
 
 interface ChatMessageProps {
   message: Message
+  /** An edit that couldn't be saved. The message then opens with it. */
+  unsavedText?: string
   onEdit?: (messageId: string, content: string) => void
   onDelete?: (messageId: string) => void
 }
 
 export function ChatMessage({
   message,
+  unsavedText,
   onEdit,
   onDelete,
 }: ChatMessageProps) {
   const isUser = message.role === "user"
   const [copied, setCopied] = useState(false)
   const [showSources, setShowSources] = useState(false)
-  const [isEditing, setIsEditing] = useState(false)
-  const [editContent, setEditContent] = useState(message.content)
+  const [isEditing, setIsEditing] = useState(unsavedText !== undefined)
+  const [editContent, setEditContent] = useState(unsavedText ?? message.content)
   const { toast } = useToast()
 
   const handleCopy = async () => {
@@ -68,6 +71,7 @@ export function ChatMessage({
       return
     }
 
+    setEditContent(message.content)
     setIsEditing(true)
   }
 
@@ -132,7 +136,7 @@ export function ChatMessage({
                 autoFocus
               />
               <div className="flex flex-wrap gap-2">
-                <Button className="rounded-full" size="sm" onClick={handleEdit}>
+                <Button className="rounded-full" size="sm" onClick={handleEdit} disabled={!onEdit}>
                   Save
                 </Button>
                 <Button
@@ -144,6 +148,9 @@ export function ChatMessage({
                   Cancel
                 </Button>
               </div>
+              {onEdit ? null : (
+                <p className="text-xs text-muted-foreground">You can save as soon as the answer below is finished.</p>
+              )}
             </div>
           ) : message.content ? (
             <MessageMarkdown content={message.content} />
@@ -164,6 +171,12 @@ export function ChatMessage({
             </div>
           )}
         </div>
+
+        {message.cutOff ? (
+          <p className="mt-3 px-1 text-xs text-muted-foreground">
+            This answer was cut off before it was finished.
+          </p>
+        ) : null}
 
         {showSources && message.sources && message.sources.length > 0 ? (
           <div className="mt-4 rounded-[1.5rem] border border-border bg-card p-4">
